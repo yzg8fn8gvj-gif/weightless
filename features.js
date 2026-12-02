@@ -271,7 +271,7 @@ calc();renderFavs();
       nameInput.focus();
       return;
     }
-    if(!/^\d+$/.test(rawCalories)||!Number.isFinite(calories)||calories<=0||calories>10000){
+    if(!/^\d+$/.test(rawCalories)||!Number.isFinite(calories)||calories<0||calories>10000){
       showSaveStatus('Bitte ein Lebensmittel auswählen und eine gültige Kalorienzahl berechnen lassen.',true);
       kcalInput.focus();
       return;
