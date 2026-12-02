@@ -127,6 +127,7 @@
             <div class="field"><label for="sex">Geschlecht für die Formel</label><select id="sex" name="sex" required><option value="male">Männlich</option><option value="female">Weiblich</option><option value="other">Divers / keine Angabe</option></select></div>
             <div class="field"><label for="height">Größe (cm)</label><input id="height" name="height" type="number" min="120" max="230" step="1" placeholder="z. B. 180" required></div>
             <div class="field"><label for="weight">Aktuelles Gewicht (kg)</label><input id="weight" name="weight" type="number" min="35" max="300" step="0.1" placeholder="z. B. 92,5" required></div>
+            <div class="field"><label for="targetWeight">Wunschgewicht (kg)</label><input id="targetWeight" name="targetWeight" type="number" min="35" max="300" step="0.1" placeholder="z. B. 80" required></div>
           </div>
           <div class="note">Die Berechnung nutzt die Mifflin-St.-Jeor-Formel und einen zunächst niedrigen Alltagsaktivitätsfaktor. Das Ergebnis ist ein Startwert, keine medizinische Messung.</div>
           <button class="primary full" type="submit">Mein Kalorienziel berechnen</button>
@@ -188,7 +189,7 @@
       <div id="weightScreen" class="screen">
         <div class="hero"><div class="eyebrow">Fortschritt</div><h2>Gewicht im Verlauf.</h2><p class="sub">Wiege dich am besten unter ähnlichen Bedingungen. Einzelne Schwankungen sind normal – entscheidend ist der Trend.</p></div>
         <div class="card">
-          <div class="eyebrow">Letzter Eintrag</div><div class="weight-now" id="currentWeight">–</div><div class="muted small" id="weightDate">Noch kein Gewicht erfasst</div>
+          <div class="eyebrow">Letzter Eintrag</div><div class="weight-now" id="currentWeight">–</div><div class="muted small" id="weightDate">Noch kein Gewicht erfasst</div><div class="note" id="goalProgress">Lege dein Wunschgewicht im Profil fest.</div>
           <form id="weightForm" style="margin-top:18px">
             <div class="form-row"><div class="field"><label for="newWeight">Neues Gewicht (kg)</label><input id="newWeight" type="number" min="35" max="300" step="0.1" placeholder="z. B. 91,8" required></div><button class="primary" type="submit">Speichern</button></div>
           </form>
@@ -206,6 +207,7 @@
               <div class="field"><label for="setSex">Geschlecht für die Formel</label><select id="setSex"><option value="male">Männlich</option><option value="female">Weiblich</option><option value="other">Divers / keine Angabe</option></select></div>
               <div class="field"><label for="setHeight">Größe (cm)</label><input id="setHeight" type="number" min="120" max="230" required></div>
               <div class="field"><label for="setWeight">Aktuelles Gewicht (kg)</label><input id="setWeight" type="number" min="35" max="300" step="0.1" required></div>
+              <div class="field"><label for="setTargetWeight">Wunschgewicht (kg)</label><input id="setTargetWeight" type="number" min="35" max="300" step="0.1" required></div>
             </div>
             <div class="field"><label for="deficit">Gewünschtes tägliches Defizit</label><select id="deficit"><option value="300">300 kcal – moderat</option><option value="400" selected>400 kcal – Standard</option><option value="500">500 kcal – ambitioniert</option></select></div>
             <button class="primary full" type="submit">Profil speichern</button>
@@ -350,11 +352,11 @@
       if(weights.length){$('currentWeight').textContent=fmt(weights[0].kg,1)+' kg';$('weightDate').textContent='Zuletzt erfasst am '+formatDate(weights[0].date);}
       else{$('currentWeight').textContent='–';$('weightDate').textContent='Noch kein Gewicht erfasst';}
       $('weightHistory').innerHTML=weights.length?weights.slice(0,30).map(x=>'<div class="weight-row"><span>'+formatDate(x.date)+'</span><strong>'+fmt(x.kg,1)+' kg</strong></div>').join(''):'<div class="empty">Deine Gewichtsmessungen erscheinen hier.</div>';
-      if(state.profile)$('newWeight').value=state.profile.weight;
+      if(state.profile){$('newWeight').value=state.profile.weight;const goal=Number(state.profile.targetWeight);const current=weights.length?Number(weights[0].kg):Number(state.profile.weight);if(Number.isFinite(goal)&&goal>=35&&goal<=300){const delta=current-goal;$('goalProgress').textContent=delta>0?fmt(delta,1)+' kg bis zu deinem Wunschgewicht von '+fmt(goal,1)+' kg.':delta<0?'Du liegst '+fmt(Math.abs(delta),1)+' kg unter deinem Wunschgewicht von '+fmt(goal,1)+' kg.':'Wunschgewicht erreicht: '+fmt(goal,1)+' kg.';}else{$('goalProgress').textContent='Wunschgewicht im Profil festlegen.';}}
     }
     function populateSettings(){
       const p=state.profile;
-      $('setAge').value=p.age;$('setSex').value=p.sex;$('setHeight').value=p.height;$('setWeight').value=p.weight;$('deficit').value=String(state.settings.deficit||400);
+      $('setAge').value=p.age;$('setSex').value=p.sex;$('setHeight').value=p.height;$('setWeight').value=p.weight;$('setTargetWeight').value=p.targetWeight||'';$('deficit').value=String(state.settings.deficit||400);
       const s=profileStats(p);
       const floor=p.sex==='female'?1200:(p.sex==='male'?1500:1350);
       $('calorieEstimate').textContent='Geschätzter Ruheenergiebedarf: '+fmt(s.rmr)+' kcal/Tag · geschätzter Erhaltungsbedarf: '+fmt(s.maintenance)+' kcal/Tag · Abnehmziel: '+fmt(s.target)+' kcal/Tag. '+(s.target<floor?'Dein Zielwert liegt sehr niedrig. Bitte nicht ohne qualifizierte Beratung danach essen.':'Der Wert ist ein rechnerischer Startpunkt und sollte anhand deines Gewichtsverlaufs angepasst werden.');
@@ -387,10 +389,10 @@
       state.profile.weight=kg;state.weights.push({id:crypto.randomUUID(),date:todayKey(),kg:kg,created:Date.now()});save();renderAll();
     }
     function readProfile(prefix){
-      return {age:Number($(prefix+'Age').value),sex:$(prefix+'Sex').value,height:Number($(prefix+'Height').value),weight:Number($(prefix+'Weight').value)};
+      return {age:Number($(prefix+'Age').value),sex:$(prefix+'Sex').value,height:Number($(prefix+'Height').value),weight:Number($(prefix+'Weight').value),targetWeight:Number($(prefix+'TargetWeight').value)};
     }
     function validProfile(p){
-      return p.age>=18&&p.age<=100&&p.height>=120&&p.height<=230&&p.weight>=35&&p.weight<=300&&['male','female','other'].includes(p.sex);
+      return p.age>=18&&p.age<=100&&p.height>=120&&p.height<=230&&p.weight>=35&&p.weight<=300&&Number.isFinite(p.targetWeight)&&p.targetWeight>=35&&p.targetWeight<=300&&['male','female','other'].includes(p.sex);
     }
     $('pinForm').addEventListener('submit',async e=>{
       e.preventDefault();$('pinError').textContent='';
@@ -406,7 +408,7 @@
       }
     });
     $('profileForm').addEventListener('submit',e=>{
-      e.preventDefault();const p={age:Number($('age').value),sex:$('sex').value,height:Number($('height').value),weight:Number($('weight').value)};
+      e.preventDefault();const p={age:Number($('age').value),sex:$('sex').value,height:Number($('height').value),weight:Number($('weight').value),targetWeight:Number($('targetWeight').value)};
       if(!validProfile(p)){alert('Bitte prüfe deine Angaben. Die App ist für Erwachsene ab 18 Jahren gedacht.');return;}
       state.profile=p;state.settings=state.settings||{deficit:400};state.weights.push({id:crypto.randomUUID(),date:todayKey(),kg:p.weight,created:Date.now()});save();showOnly('appShell');populateSettings();renderAll();startIdleTimer();
       const stats=profileStats(p);
