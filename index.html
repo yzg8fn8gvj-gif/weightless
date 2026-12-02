@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Weightless">
+  <meta name="description" content="Dein persönlicher Kalorien- und Punktebegleiter.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>Weightless</title>
+  <style>
+    :root{color-scheme:light;--ink:#17211f;--muted:#75817d;--line:#e4eae6;--paper:#f5f8f6;--white:#fff;--green:#26745a;--green2:#dff1e8;--mint:#a7dfc3;--orange:#f3a75c;--red:#bd5353;--shadow:0 12px 35px rgba(24,48,38,.07)}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .hidden{display:none!important}
+    .wrap{width:min(100% - 32px,980px);margin:0 auto}
+    .topbar{padding:calc(18px + env(safe-area-inset-top)) 0 16px;background:#111f1b;color:white}
+    .top-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#b8e4cf;color:#153b2d;font-weight:900;font-size:20px}
+    .brand h1{font-size:20px;letter-spacing:.04em;margin:0;font-weight:800}
+    .brand small{display:block;color:#a8bbb3;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+    .quiet-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:white;border-radius:12px;padding:9px 12px;font-size:13px}
+    main{padding:24px 0 100px}
+    .hero{margin:22px 0 25px}
+    .eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);font-weight:800}
+    h2{font-size:clamp(25px,6vw,34px);line-height:1.12;letter-spacing:-.04em;margin:7px 0 8px}
+    .sub{color:var(--muted);max-width:620px;margin:0}
+    .card{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-bottom:15px}
+    .card h3{margin:0 0 5px;font-size:17px;letter-spacing:-.02em}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+    label{font-size:12px;color:#58645f;font-weight:700}
+    input,select{width:100%;border:1px solid #dce5df;background:#fbfdfb;border-radius:12px;padding:13px 12px;color:var(--ink);outline:none;min-height:47px}
+    input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(38,116,90,.12)}
+    input[type=number]{font-variant-numeric:tabular-nums}
+    .primary{border:0;background:var(--green);color:white;border-radius:13px;padding:13px 17px;font-weight:750;min-height:48px}
+    .primary:active{transform:translateY(1px)}
+    .secondary{border:1px solid #dce5df;background:#f8fbf9;color:#284338;border-radius:12px;padding:11px 14px;font-weight:700}
+    .danger{border:1px solid #f0d7d7;background:#fff8f8;color:#a23f3f;border-radius:12px;padding:11px 14px;font-weight:700}
+    .full{width:100%}
+    .note{border-radius:14px;background:#f0f7f3;border:1px solid #dceee4;color:#476357;padding:12px 14px;font-size:13px;margin:13px 0}
+    .warning{background:#fff7ec;border:1px solid #f2dfc4;color:#8b5a24}
+    .lock-wrap{max-width:460px;margin:9vh auto 0}
+    .lock-panel{padding:26px}
+    .pin-input{text-align:center;font-size:24px;letter-spacing:.5em;font-weight:800}
+    .metric-card{background:#142c24;color:white;border:0;position:relative;overflow:hidden}
+    .metric-card:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(171,224,195,.08);right:-60px;top:-85px}
+    .metric-card .eyebrow{color:#a7dfc3}
+    .metric-big{font-size:clamp(44px,11vw,62px);font-weight:850;letter-spacing:-.06em;line-height:1.06;margin:8px 0}
+    .metric-caption{color:#b4c8be;font-size:13px}
+    .progress{height:9px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin:17px 0 8px}
+    .progress>span{display:block;height:100%;width:0;background:#a7dfc3;border-radius:99px;transition:width .25s}
+    .triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .stat{background:#f7faf8;border:1px solid var(--line);border-radius:16px;padding:13px}
+    .stat span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+    .stat strong{display:block;font-size:21px;letter-spacing:-.04em;margin:4px 0 1px}
+    .stat small{font-size:11px;color:var(--muted)}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 12px}
+    .section-head h3{margin:0;font-size:18px}
+    .form-row{display:flex;gap:9px;align-items:end}
+    .form-row .field{flex:1;min-width:0;margin:0}
+    .form-row .primary{white-space:nowrap}
+    .log-list{display:flex;flex-direction:column}
+    .log-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .log-item:last-child{border-bottom:0}
+    .log-title{font-weight:700;overflow-wrap:anywhere}
+    .log-sub{font-size:11px;color:var(--muted);margin-top:2px}
+    .log-value{text-align:right;font-weight:800;white-space:nowrap}
+    .log-value small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+    .del{border:0;background:transparent;color:#a0aaa5;font-size:18px;padding:5px 7px}
+    .tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+    .tab{border:0;background:transparent;color:#7a8781;padding:8px 3px;border-radius:12px;font-size:10px;font-weight:750}
+    .tab .ico{font-size:19px;display:block;margin-bottom:2px}
+    .tab.active{color:var(--green);background:#edf6f1}
+    .screen{display:none}
+    .screen.active{display:block}
+    .tag{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--green);font-weight:800;background:#eaf5ee;border-radius:99px;padding:5px 8px}
+    .empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 10px}
+    .weight-now{font-size:42px;font-weight:850;letter-spacing:-.05em}
+    .weight-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+    .weight-row:last-child{border-bottom:0}
+    .pill{display:inline-flex;align-items:center;border-radius:99px;padding:5px 9px;background:#f0f5f2;color:#52665b;font-size:11px;font-weight:700}
+    .foot{font-size:11px;color:#87928d;line-height:1.5;margin:20px 2px}
+    .inline-actions{display:flex;gap:9px;flex-wrap:wrap}
+    @media(min-width:700px){main{padding-top:30px}.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.dashboard-grid .card{margin-bottom:0}.hero{margin-top:28px}.wide{grid-column:1/-1}}
+    @media(max-width:420px){.wrap{width:min(100% - 24px,980px)}.card{padding:17px;border-radius:19px}.grid{gap:9px}.triple{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:18px}.form-row{gap:7px}.form-row .primary{padding:12px}.lock-panel{padding:21px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <div class="brand"><div class="brand-mark">W</div><div><h1>WEIGHTLESS</h1><small>dein Weg. dein Tempo.</small></div></div>
+      <button class="quiet-btn hidden" id="lockButton" type="button">Sperren</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="lockScreen" class="lock-wrap">
+      <div class="hero"><div class="eyebrow">Willkommen bei Weightless</div><h2 id="lockTitle">Dein persönlicher Neustart.</h2><p class="sub" id="lockSubtitle">Lege zuerst eine vierstellige PIN fest. Deine Daten bleiben auf diesem Gerät.</p></div>
+      <div class="card lock-panel">
+        <form id="pinForm">
+          <div class="field"><label for="pin">Vierstellige PIN</label><input id="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="••••" required></div>
+          <div class="field hidden" id="confirmPinWrap"><label for="confirmPin">PIN wiederholen</label><input id="confirmPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="••••"></div>
+          <p class="small muted" id="pinError" role="alert"></p>
+          <button class="primary full" id="pinSubmit" type="submit">PIN festlegen</button>
+        </form>
+        <p class="foot">Hinweis: Die PIN ist eine praktische Zugangssperre, aber kein Ersatz für die Gerätesperre. Speichere dein iPhone mit Face ID oder Gerätecode geschützt.</p>
+      </div>
+    </section>
+
+    <section id="onboarding" class="hidden">
+      <div class="hero"><div class="eyebrow">Schritt 1 von 1</div><h2>Deine Ausgangswerte.</h2><p class="sub">Damit Weightless deinen ungefähren Kalorienbedarf berechnen kann, brauchen wir ein paar Angaben.</p></div>
+      <div class="card">
+        <form id="profileForm">
+          <div class="grid">
+            <div class="field"><label for="age">Alter (Jahre)</label><input id="age" name="age" type="number" min="18" max="100" step="1" placeholder="z. B. 35" required></div>
+            <div class="field"><label for="sex">Geschlecht für die Formel</label><select id="sex" name="sex" required><option value="male">Männlich</option><option value="female">Weiblich</option><option value="other">Divers / keine Angabe</option></select></div>
+            <div class="field"><label for="height">Größe (cm)</label><input id="height" name="height" type="number" min="120" max="230" step="1" placeholder="z. B. 180" required></div>
+            <div class="field"><label for="weight">Aktuelles Gewicht (kg)</label><input id="weight" name="weight" type="number" min="35" max="300" step="0.1" placeholder="z. B. 92,5" required></div>
+          </div>
+          <div class="note">Die Berechnung nutzt die Mifflin-St.-Jeor-Formel und einen zunächst niedrigen Alltagsaktivitätsfaktor. Das Ergebnis ist ein Startwert, keine medizinische Messung.</div>
+          <button class="primary full" type="submit">Mein Kalorienziel berechnen</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="appShell" class="hidden">
+      <div id="dashboardScreen" class="screen active">
+        <div class="hero"><div class="eyebrow" id="todayLabel">HEUTE</div><h2>Guten Tag!</h2><p class="sub">Ein guter Tag beginnt nicht perfekt. Sondern mit dem nächsten sinnvollen Schritt.</p></div>
+        <div class="dashboard-grid">
+          <div class="card metric-card">
+            <div class="eyebrow">Dein Tagesstand</div>
+            <div class="metric-big" id="remainingPoints">–</div>
+            <div class="metric-caption">Punkte übrig</div>
+            <div class="progress"><span id="foodProgress"></span></div>
+            <div class="metric-caption" id="progressCaption">Noch nichts eingetragen</div>
+          </div>
+          <div class="card">
+            <div class="section-head" style="margin:0 0 12px"><h3>Dein Tagesbudget</h3><span class="tag">1 Punkt = 10 kcal</span></div>
+            <div class="triple">
+              <div class="stat"><span>Basisziel</span><strong id="baseTarget">–</strong><small>kcal</small></div>
+              <div class="stat"><span>Bewegung</span><strong id="moveBonus">0</strong><small>Bonus-kcal</small></div>
+              <div class="stat"><span>Gegessen</span><strong id="eatenKcal">0</strong><small>kcal</small></div>
+            </div>
+            <p class="small muted" style="margin:13px 0 0">Bewegung wird separat erfasst. Von den Aktivitätskalorien schreiben wir vorsichtshalber nur 50 % als Bonus gut.</p>
+          </div>
+          <div class="card">
+            <div class="section-head" style="margin-top:0"><h3>Essen eintragen</h3><span class="tag">Kalorien</span></div>
+            <form id="foodForm">
+              <div class="field"><label for="foodName">Was hast du gegessen?</label><input id="foodName" type="text" maxlength="70" placeholder="z. B. Frühstück, Apfel" required></div>
+              <div class="form-row"><div class="field"><label for="foodCalories">Kalorien (kcal)</label><input id="foodCalories" type="number" min="1" max="10000" step="1" placeholder="z. B. 450" required></div><button class="primary" type="submit">+ Essen</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="section-head" style="margin-top:0"><h3>Bewegung eintragen</h3><span class="tag">Bonus</span></div>
+            <form id="activityForm">
+              <div class="field"><label for="activityName">Was hast du gemacht?</label><input id="activityName" type="text" maxlength="70" placeholder="z. B. Spaziergang" required></div>
+              <div class="form-row"><div class="field"><label for="activityCalories">Aktivitätskalorien</label><input id="activityCalories" type="number" min="1" max="5000" step="1" placeholder="z. B. 220" required></div><button class="primary" type="submit">+ Bewegung</button></div>
+            </form>
+          </div>
+          <div class="card wide">
+            <div class="section-head" style="margin-top:0"><h3>Heute im Überblick</h3><span class="muted small" id="todayCounts"></span></div>
+            <div class="grid">
+              <div><div class="eyebrow">Essen</div><div class="log-list" id="todayFoodList"></div></div>
+              <div><div class="eyebrow">Bewegung</div><div class="log-list" id="todayActivityList"></div></div>
+            </div>
+          </div>
+        </div>
+        <p class="foot">Dein Ziel ist eine Orientierung. Kalorienangaben auf Lebensmitteln und Aktivitätsmessungen sind Schätzwerte. Bleib bei deinem Alltag und achte darauf, dich ausreichend und ausgewogen zu ernähren.</p>
+      </div>
+
+      <div id="trackingScreen" class="screen">
+        <div class="hero"><div class="eyebrow">Dein Verlauf</div><h2>Alles im Blick.</h2><p class="sub">Deine Einträge bleiben nach Tagen getrennt. So kannst du nachvollziehen, wie du isst und dich bewegst.</p></div>
+        <div class="card"><h3>Heutige Einträge</h3><div class="log-list" id="allTodayList"></div></div>
+        <div class="card"><h3>Letzte Tage</h3><div id="recentDays"></div></div>
+      </div>
+
+      <div id="weightScreen" class="screen">
+        <div class="hero"><div class="eyebrow">Fortschritt</div><h2>Gewicht im Verlauf.</h2><p class="sub">Wiege dich am besten unter ähnlichen Bedingungen. Einzelne Schwankungen sind normal – entscheidend ist der Trend.</p></div>
+        <div class="card">
+          <div class="eyebrow">Letzter Eintrag</div><div class="weight-now" id="currentWeight">–</div><div class="muted small" id="weightDate">Noch kein Gewicht erfasst</div>
+          <form id="weightForm" style="margin-top:18px">
+            <div class="form-row"><div class="field"><label for="newWeight">Neues Gewicht (kg)</label><input id="newWeight" type="number" min="35" max="300" step="0.1" placeholder="z. B. 91,8" required></div><button class="primary" type="submit">Speichern</button></div>
+          </form>
+        </div>
+        <div class="card"><h3>Deine Messungen</h3><div id="weightHistory"></div></div>
+      </div>
+
+      <div id="settingsScreen" class="screen">
+        <div class="hero"><div class="eyebrow">Persönliche Einstellungen</div><h2>Deine Daten.</h2><p class="sub">Dein Kalorienziel wird aus deinen Angaben geschätzt. Du kannst dein Profil jederzeit anpassen.</p></div>
+        <div class="card">
+          <h3>Profil bearbeiten</h3>
+          <form id="settingsProfileForm" style="margin-top:15px">
+            <div class="grid">
+              <div class="field"><label for="setAge">Alter</label><input id="setAge" type="number" min="18" max="100" required></div>
+              <div class="field"><label for="setSex">Geschlecht für die Formel</label><select id="setSex"><option value="male">Männlich</option><option value="female">Weiblich</option><option value="other">Divers / keine Angabe</option></select></div>
+              <div class="field"><label for="setHeight">Größe (cm)</label><input id="setHeight" type="number" min="120" max="230" required></div>
+              <div class="field"><label for="setWeight">Aktuelles Gewicht (kg)</label><input id="setWeight" type="number" min="35" max="300" step="0.1" required></div>
+            </div>
+            <div class="field"><label for="deficit">Gewünschtes tägliches Defizit</label><select id="deficit"><option value="300">300 kcal – moderat</option><option value="400" selected>400 kcal – Standard</option><option value="500">500 kcal – ambitioniert</option></select></div>
+            <button class="primary full" type="submit">Profil speichern</button>
+          </form>
+          <div id="calorieEstimate" class="note" style="margin-top:15px"></div>
+        </div>
+        <div class="card">
+          <h3>Apple Health</h3>
+          <p class="muted small">Die direkte Verbindung ist in dieser Web-Version noch nicht möglich. iPhone HealthKit kann nur über eine native iOS-App mit deiner ausdrücklichen Berechtigung ausgelesen werden. Bis dahin kannst du Aktivitätskalorien oben manuell eintragen.</p>
+          <div class="pill">HealthKit-Anbindung: noch offen</div>
+        </div>
+        <div class="card">
+          <h3>PIN und Datensicherung</h3>
+          <p class="muted small">Die PIN wird nicht im Klartext gespeichert. Deine Profildaten und Einträge liegen lokal in diesem Browser auf diesem Gerät.</p>
+          <div class="inline-actions"><button class="secondary" id="changePinButton" type="button">PIN ändern</button><button class="secondary" id="exportButton" type="button">Backup exportieren</button><button class="secondary" id="importButton" type="button">Backup importieren</button><input id="importFile" class="hidden" type="file" accept="application/json"></div>
+          <p class="small muted" style="margin-top:12px">Bei gelöschten Browserdaten oder einem Gerätewechsel kann dein Verlauf verloren gehen. Exportiere deshalb gelegentlich ein Backup.</p>
+        </div>
+        <div class="card">
+          <h3>Alle Daten löschen</h3><p class="muted small">Entfernt Profil, Einträge und PIN von diesem Gerät. Das lässt sich nicht rückgängig machen.</p>
+          <button class="danger" id="resetButton" type="button">Weightless zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs hidden" id="tabs" aria-label="Hauptnavigation">
+    <button class="tab active" data-tab="dashboard" type="button"><span class="ico">◉</span>Heute</button>
+    <button class="tab" data-tab="tracking" type="button"><span class="ico">≡</span>Verlauf</button>
+    <button class="tab" data-tab="weight" type="button"><span class="ico">↗</span>Gewicht</button>
+    <button class="tab" data-tab="settings" type="button"><span class="ico">⚙</span>Profil</button>
+  </nav>
+
+  <script>
+    const KEY = 'weightless.local.v1';
+    const $ = (id) => document.getElementById(id);
+    let state = null;
+    let unlocked = false;
+    let idleTimer = null;
+
+    function blankState(){return {security:null,profile:null,settings:{deficit:400},food:[],activity:[],weights:[]};}
+    function loadState(){
+      try{const raw=localStorage.getItem(KEY);if(!raw)return blankState();const parsed=JSON.parse(raw);return Object.assign(blankState(),parsed);}
+      catch(e){return blankState();}
+    }
+    function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+    function bytesToHex(bytes){return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');}
+    async function hashPin(pin,saltHex){
+      const salt=new Uint8Array(saltHex.match(/.{1,2}/g).map(x=>parseInt(x,16)));
+      const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+      const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:180000,hash:'SHA-256'},material,256);
+      return bytesToHex(new Uint8Array(bits));
+    }
+    function randomSalt(){const a=crypto.getRandomValues(new Uint8Array(16));return bytesToHex(a);}
+    function showOnly(id){['lockScreen','onboarding','appShell'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$('tabs').classList.toggle('hidden',id!=='appShell');$('lockButton').classList.toggle('hidden',id!=='appShell');}
+    function setupLockScreen(){
+      showOnly('lockScreen');
+      $('pin').value='';$('confirmPin').value='';$('pinError').textContent='';
+      const first=!state.security;
+      $('lockTitle').textContent=first?'Dein persönlicher Neustart.':'Schön, dass du weitermachst.';
+      $('lockSubtitle').textContent=first?'Lege zuerst eine vierstellige PIN fest. Deine Daten bleiben auf diesem Gerät.':'Gib deine vierstellige PIN ein, um Weightless zu öffnen.';
+      $('confirmPinWrap').classList.toggle('hidden',!first);
+      $('confirmPin').required=first;
+      $('pinSubmit').textContent=first?'PIN festlegen':'Entsperren';
+      $('pin').setAttribute('autocomplete',first?'new-password':'current-password');
+    }
+    async function unlock(){
+      unlocked=true;
+      if(!state.profile){showOnly('onboarding');return;}
+      showOnly('appShell');populateSettings();renderAll();startIdleTimer();
+    }
+    function startIdleTimer(){
+      clearTimeout(idleTimer);
+      idleTimer=setTimeout(()=>lockApp(),10*60*1000);
+    }
+    function lockApp(){
+      if(!unlocked)return;
+      unlocked=false;clearTimeout(idleTimer);showOnly('lockScreen');setupLockScreen();
+    }
+    function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    function formatDate(key){const p=key.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
+    function fmt(n,dec=0){return Number(n||0).toLocaleString('de-DE',{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+    function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function profileStats(p){
+      const w=Number(p.weight),h=Number(p.height),a=Number(p.age);
+      let rmr;
+      if(p.sex==='male')rmr=10*w+6.25*h-5*a+5;
+      else if(p.sex==='female')rmr=10*w+6.25*h-5*a-161;
+      else rmr=10*w+6.25*h-5*a-78;
+      const maintenance=rmr*1.2;
+      const deficit=Number(state.settings.deficit||400);
+      return {rmr:Math.round(rmr),maintenance:Math.round(maintenance),target:Math.round(maintenance-deficit),deficit:deficit};
+    }
+    function dailyData(){
+      const day=todayKey(),food=state.food.filter(x=>x.date===day),activity=state.activity.filter(x=>x.date===day);
+      const eaten=food.reduce((s,x)=>s+Number(x.kcal),0);
+      const active=activity.reduce((s,x)=>s+Number(x.kcal),0);
+      const movementBonus=Math.floor(active/20)*10;
+      const stats=profileStats(state.profile);
+      const budget=stats.target+movementBonus;
+      const foodPoints=eaten/10,basePoints=stats.target/10,movePoints=movementBonus/10;
+      return {day,food,activity,eaten,active,movementBonus,stats,budget,foodPoints,basePoints,movePoints,remaining:(budget-eaten)/10};
+    }
+    function entryHTML(item,type){
+      const isFood=type==='food';
+      const kcal=isFood?item.kcal:item.kcal;
+      const points=isFood?Number(kcal)/10:Math.floor(Number(kcal)/20);
+      return '<div class="log-item"><div style="min-width:0"><div class="log-title">'+escapeHTML(item.name)+'</div><div class="log-sub">'+(isFood?'Essen':'Bewegung')+' · '+formatDate(item.date)+'</div></div><div class="log-value">'+fmt(kcal)+' kcal<small>'+fmt(points,1)+' '+(isFood?'Essenspunkte':'Bonus-Punkte')+'</small></div><button class="del" type="button" aria-label="Eintrag löschen" data-delete="'+type+'" data-id="'+escapeHTML(item.id)+'">×</button></div>';
+    }
+    function renderDashboard(){
+      const d=dailyData();
+      $('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+      $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining,1);
+      $('baseTarget').textContent=fmt(d.stats.target);
+      $('moveBonus').textContent=fmt(d.movementBonus);
+      $('eatenKcal').textContent=fmt(d.eaten);
+      const totalBudget=Math.max(1,d.budget);
+      const pct=Math.min(100,Math.max(0,d.eaten/totalBudget*100));
+      $('foodProgress').style.width=pct+'%';
+      $('progressCaption').textContent=fmt(d.eaten)+' von '+fmt(d.budget)+' kcal Budget verbraucht · '+fmt(d.foodPoints,1)+' Essenspunkte';
+      $('todayFoodList').innerHTML=d.food.length?d.food.map(x=>entryHTML(x,'food')).join(''):'<div class="empty">Noch keine Mahlzeiten eingetragen.</div>';
+      $('todayActivityList').innerHTML=d.activity.length?d.activity.map(x=>entryHTML(x,'activity')).join(''):'<div class="empty">Noch keine Bewegung eingetragen.</div>';
+      $('todayCounts').textContent=d.food.length+' Essen · '+d.activity.length+' Aktivitäten';
+      bindDeleteButtons();
+      const p=profileStats(state.profile);
+      const floor=state.profile.sex==='female'?1200:(state.profile.sex==='male'?1500:1350);
+      const caution=(p.target<floor)?' Achtung: Dein berechnetes Ziel liegt sehr niedrig. Bitte nicht ohne qualifizierte Beratung danach essen.':'';
+      $('calorieEstimate').textContent='';
+      return caution;
+    }
+    function renderTracking(){
+      const d=dailyData();
+      const all=[...d.food.map(x=>Object.assign({kind:'food'},x)),...d.activity.map(x=>Object.assign({kind:'activity'},x))].sort((a,b)=>a.created-b.created);
+      $('allTodayList').innerHTML=all.length?all.map(x=>entryHTML(x,x.kind)).join(''):'<div class="empty">Heute ist noch nichts eingetragen.</div>';
+      const days={};
+      [...state.food.map(x=>Object.assign({kind:'food'},x)),...state.activity.map(x=>Object.assign({kind:'activity'},x))].forEach(x=>{days[x.date]=days[x.date]||{food:0,activity:0,foodCount:0,activityCount:0};if(x.kind==='food'){days[x.date].food+=Number(x.kcal);days[x.date].foodCount++;}else{days[x.date].activity+=Number(x.kcal);days[x.date].activityCount++;}});
+      const keys=Object.keys(days).sort().reverse().filter(x=>x!==todayKey()).slice(0,7);
+      $('recentDays').innerHTML=keys.length?keys.map(k=>'<div class="weight-row"><div><strong>'+formatDate(k)+'</strong><div class="log-sub">'+days[k].foodCount+' Essenseinträge · '+days[k].activityCount+' Bewegungseinträge</div></div><div style="text-align:right"><strong>'+fmt(days[k].food)+' kcal</strong><div class="log-sub">gegessen · '+fmt(days[k].activity)+' aktiv</div></div></div>').join(''):'<div class="empty">Sobald du Einträge an mehreren Tagen hast, erscheint hier dein Verlauf.</div>';
+      bindDeleteButtons();
+    }
+    function renderWeight(){
+      const weights=state.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+      if(weights.length){$('currentWeight').textContent=fmt(weights[0].kg,1)+' kg';$('weightDate').textContent='Zuletzt erfasst am '+formatDate(weights[0].date);}
+      else{$('currentWeight').textContent='–';$('weightDate').textContent='Noch kein Gewicht erfasst';}
+      $('weightHistory').innerHTML=weights.length?weights.slice(0,30).map(x=>'<div class="weight-row"><span>'+formatDate(x.date)+'</span><strong>'+fmt(x.kg,1)+' kg</strong></div>').join(''):'<div class="empty">Deine Gewichtsmessungen erscheinen hier.</div>';
+      if(state.profile)$('newWeight').value=state.profile.weight;
+    }
+    function populateSettings(){
+      const p=state.profile;
+      $('setAge').value=p.age;$('setSex').value=p.sex;$('setHeight').value=p.height;$('setWeight').value=p.weight;$('deficit').value=String(state.settings.deficit||400);
+      const s=profileStats(p);
+      const floor=p.sex==='female'?1200:(p.sex==='male'?1500:1350);
+      $('calorieEstimate').textContent='Geschätzter Ruheenergiebedarf: '+fmt(s.rmr)+' kcal/Tag · geschätzter Erhaltungsbedarf: '+fmt(s.maintenance)+' kcal/Tag · Abnehmziel: '+fmt(s.target)+' kcal/Tag. '+(s.target<floor?'Dein Zielwert liegt sehr niedrig. Bitte nicht ohne qualifizierte Beratung danach essen.':'Der Wert ist ein rechnerischer Startpunkt und sollte anhand deines Gewichtsverlaufs angepasst werden.');
+    }
+    function renderAll(){
+      renderDashboard();renderTracking();renderWeight();populateSettings();
+    }
+    function bindDeleteButtons(){
+      document.querySelectorAll('[data-delete]').forEach(btn=>{btn.onclick=()=>{const type=btn.dataset.delete;const id=btn.dataset.id;if(!confirm('Diesen Eintrag wirklich löschen?'))return;state[type]=state[type].filter(x=>x.id!==id);save();renderAll();};});
+    }
+    function showTab(tab){
+      document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+      document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===tab+'Screen'));
+      if(tab==='dashboard')renderDashboard();if(tab==='tracking')renderTracking();if(tab==='weight')renderWeight();if(tab==='settings')populateSettings();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function addFood(e){
+      e.preventDefault();const name=$('foodName').value.trim(),kcal=Number($('foodCalories').value);
+      if(!name||!Number.isFinite(kcal)||kcal<=0)return;
+      state.food.push({id:crypto.randomUUID(),date:todayKey(),name:name,kcal:Math.round(kcal),created:Date.now()});save();$('foodForm').reset();renderAll();
+    }
+    function addActivity(e){
+      e.preventDefault();const name=$('activityName').value.trim(),kcal=Number($('activityCalories').value);
+      if(!name||!Number.isFinite(kcal)||kcal<=0)return;
+      state.activity.push({id:crypto.randomUUID(),date:todayKey(),name:name,kcal:Math.round(kcal),created:Date.now()});save();$('activityForm').reset();renderAll();
+    }
+    function addWeight(e){
+      e.preventDefault();const kg=Number($('newWeight').value);
+      if(!Number.isFinite(kg)||kg<35||kg>300)return;
+      state.profile.weight=kg;state.weights.push({id:crypto.randomUUID(),date:todayKey(),kg:kg,created:Date.now()});save();renderAll();
+    }
+    function readProfile(prefix){
+      return {age:Number($(prefix+'Age').value),sex:$(prefix+'Sex').value,height:Number($(prefix+'Height').value),weight:Number($(prefix+'Weight').value)};
+    }
+    function validProfile(p){
+      return p.age>=18&&p.age<=100&&p.height>=120&&p.height<=230&&p.weight>=35&&p.weight<=300&&['male','female','other'].includes(p.sex);
+    }
+    $('pinForm').addEventListener('submit',async e=>{
+      e.preventDefault();$('pinError').textContent='';
+      const pin=$('pin').value;
+      if(!/^\d{4}$/.test(pin)){$('pinError').textContent='Bitte genau vier Ziffern eingeben.';return;}
+      if(!state.security){
+        if(pin!==$('confirmPin').value){$('pinError').textContent='Die beiden PIN-Eingaben stimmen nicht überein.';return;}
+        const salt=randomSalt();state.security={salt:salt,hash:await hashPin(pin,salt)};save();$('pin').value='';$('confirmPin').value='';unlock();
+      }else{
+        const candidate=await hashPin(pin,state.security.salt);
+        if(candidate!==state.security.hash){$('pinError').textContent='Diese PIN ist leider falsch.';$('pin').value='';return;}
+        $('pin').value='';unlock();
+      }
+    });
+    $('profileForm').addEventListener('submit',e=>{
+      e.preventDefault();const p={age:Number($('age').value),sex:$('sex').value,height:Number($('height').value),weight:Number($('weight').value)};
+      if(!validProfile(p)){alert('Bitte prüfe deine Angaben. Die App ist für Erwachsene ab 18 Jahren gedacht.');return;}
+      state.profile=p;state.settings=state.settings||{deficit:400};state.weights.push({id:crypto.randomUUID(),date:todayKey(),kg:p.weight,created:Date.now()});save();showOnly('appShell');populateSettings();renderAll();startIdleTimer();
+      const stats=profileStats(p);
+      if(p.age<19||p.age>78)alert('Hinweis: Die verwendete Formel wurde vor allem bei Erwachsenen zwischen 19 und 78 Jahren untersucht. Dein Ergebnis kann stärker abweichen.');
+      if(stats.target<(p.sex==='female'?1200:(p.sex==='male'?1500:1350)))alert('Achtung: Dein rechnerisches Kalorienziel liegt sehr niedrig. Bitte lass dir ein geeignetes Ziel fachlich berechnen.');
+    });
+    $('foodForm').addEventListener('submit',addFood);
+    $('activityForm').addEventListener('submit',addActivity);
+    $('weightForm').addEventListener('submit',addWeight);
+    $('settingsProfileForm').addEventListener('submit',e=>{
+      e.preventDefault();const p=readProfile('set');
+      if(!validProfile(p)){alert('Bitte prüfe deine Angaben.');return;}
+      state.profile=p;state.settings.deficit=Number($('deficit').value);save();renderAll();alert('Dein Profil wurde gespeichert.');
+    });
+    document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+    $('lockButton').addEventListener('click',lockApp);
+    $('changePinButton').addEventListener('click',async()=>{
+      const old=prompt('Bitte gib zuerst deine aktuelle vierstellige PIN ein.');
+      if(old===null)return;
+      if(!/^\d{4}$/.test(old)||await hashPin(old,state.security.salt)!==state.security.hash){alert('Die bisherige PIN stimmt nicht.');return;}
+      const next=prompt('Neue vierstellige PIN eingeben:');
+      if(next===null)return;
+      if(!/^\d{4}$/.test(next)){alert('Die PIN muss aus genau vier Ziffern bestehen.');return;}
+      const confirmPin=prompt('Neue PIN wiederholen:');
+      if(next!==confirmPin){alert('Die PIN-Eingaben stimmen nicht überein.');return;}
+      const salt=randomSalt();state.security={salt:salt,hash:await hashPin(next,salt)};save();alert('PIN wurde geändert.');
+    });
+    $('exportButton').addEventListener('click',()=>{
+      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='weightless-backup-'+todayKey()+'.json';a.click();URL.revokeObjectURL(url);
+    });
+    $('importButton').addEventListener('click',()=>$('importFile').click());
+    $('importFile').addEventListener('change',async e=>{
+      const file=e.target.files[0];if(!file)return;
+      try{const imported=JSON.parse(await file.text());if(!imported.profile||!Array.isArray(imported.food)||!Array.isArray(imported.activity)||!Array.isArray(imported.weights)||!imported.security)throw new Error('Ungültiges Backup');if(!confirm('Das aktuelle Profil und alle Einträge durch das Backup ersetzen?'))return;state=imported;save();lockApp();alert('Backup importiert. Bitte mit der PIN aus dem Backup anmelden.');}
+      catch(err){alert('Das Backup konnte nicht gelesen werden.');}
+      e.target.value='';
+    });
+    $('resetButton').addEventListener('click',()=>{
+      if(!confirm('Wirklich alle Weightless-Daten und die PIN von diesem Gerät löschen?'))return;
+      localStorage.removeItem(KEY);state=blankState();unlocked=false;setupLockScreen();showOnly('lockScreen');
+    });
+    ['click','keydown','touchstart','input'].forEach(evt=>document.addEventListener(evt,()=>{if(unlocked)startIdleTimer();},{passive:true}));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)lockApp();});
+    state=loadState();
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+    setupLockScreen();
+  </script>
+</body>
+</html>
