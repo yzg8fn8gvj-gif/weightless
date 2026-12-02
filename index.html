@@ -113,7 +113,7 @@
           <p class="small muted" id="pinError" role="alert"></p>
           <button class="primary full" id="pinSubmit" type="submit">PIN festlegen</button>
         </form>
-        <p class="foot">Hinweis: Die PIN ist eine praktische Zugangssperre, aber kein Ersatz für die Gerätesperre. Speichere dein iPhone mit Face ID oder Gerätecode geschützt.</p>
+        <p class="foot">Wichtig: Die PIN sperrt nur die App-Oberfläche und verschlüsselt die lokalen Daten nicht. Schütze dein iPhone unbedingt mit Face ID oder Gerätecode und nutze die App nicht auf einem gemeinsam verwendeten Gerät.</p>
       </div>
     </section>
 
@@ -218,7 +218,7 @@
         </div>
         <div class="card">
           <h3>PIN und Datensicherung</h3>
-          <p class="muted small">Die PIN wird nicht im Klartext gespeichert. Deine Profildaten und Einträge liegen lokal in diesem Browser auf diesem Gerät.</p>
+          <p class="muted small">Die PIN wird als Hash gespeichert. Profildaten und Einträge liegen lokal im Browser, sind aber nicht zusätzlich verschlüsselt. Die PIN ist daher kein Schutz gegen technisch versierte Personen mit Zugriff auf das Gerät.</p>
           <div class="inline-actions"><button class="secondary" id="changePinButton" type="button">PIN ändern</button><button class="secondary" id="exportButton" type="button">Backup exportieren</button><button class="secondary" id="importButton" type="button">Backup importieren</button><input id="importFile" class="hidden" type="file" accept="application/json"></div>
           <p class="small muted" style="margin-top:12px">Bei gelöschten Browserdaten oder einem Gerätewechsel kann dein Verlauf verloren gehen. Exportiere deshalb gelegentlich ein Backup.</p>
         </div>
