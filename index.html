@@ -480,7 +480,7 @@
       const weights=state.weights.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
       if(weights.length){$('currentWeight').textContent=fmt(weights[0].kg,1)+' kg';$('weightDate').textContent='Zuletzt erfasst am '+formatDate(weights[0].date);}
       else{$('currentWeight').textContent='–';$('weightDate').textContent='Noch kein Gewicht erfasst';}
-      $('weightHistory').innerHTML=weights.length?weights.slice(0,30).map(x=>'<div class="weight-row"><span>'+formatDate(x.date)+'</span><strong>'+fmt(x.kg,1)+' kg</strong></div>').join(''):'<div class="empty">Deine Gewichtsmessungen erscheinen hier.</div>';
+      $('weightHistory').innerHTML=weights.length?weights.map(x=>'<div class="weight-row"><span>'+formatDate(x.date)+'</span><strong>'+fmt(x.kg,1)+' kg</strong></div>').join(''):'<div class="empty">Deine Gewichtsmessungen erscheinen hier.</div>';
       if(state.profile){$('newWeight').value=state.profile.weight;const goal=Number(state.profile.targetWeight);const current=weights.length?Number(weights[0].kg):Number(state.profile.weight);if(Number.isFinite(goal)&&goal>=35&&goal<=300){const delta=current-goal;$('goalProgress').textContent=delta>0?fmt(delta,1)+' kg bis zu deinem Wunschgewicht von '+fmt(goal,1)+' kg.':delta<0?'Du liegst '+fmt(Math.abs(delta),1)+' kg unter deinem Wunschgewicht von '+fmt(goal,1)+' kg.':'Wunschgewicht erreicht: '+fmt(goal,1)+' kg.';}else{$('goalProgress').textContent='Wunschgewicht im Profil festlegen.';}}
     }
     function populateSettings(){
@@ -550,7 +550,12 @@
     $('settingsProfileForm').addEventListener('submit',e=>{
       e.preventDefault();const p=readProfile('set');
       if(!validProfile(p)){alert('Bitte prüfe deine Angaben.');return;}
-      state.profile=p;state.settings.deficit=Number($('deficit').value);save();renderAll();alert('Dein Profil wurde gespeichert.');
+      const oldWeight=Number(state.profile&&state.profile.weight);
+      state.profile=p;
+      if(!Number.isFinite(oldWeight)||Math.abs(oldWeight-p.weight)>=0.05){
+        state.weights.push({id:crypto.randomUUID(),date:todayKey(),kg:p.weight,created:Date.now(),source:'profile-edit'});
+      }
+      state.settings.deficit=Number($('deficit').value);save();renderAll();alert('Dein Profil wurde gespeichert.');
     });
     document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
     $('lockButton').addEventListener('click',lockApp);
