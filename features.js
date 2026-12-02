@@ -169,12 +169,11 @@ calc();renderFavs();
     if(isCereal){add('1 Esslöffel (ca. 10 g)',10);add('1 Portion / Schale (ca. 50 g)',50);}
     if(isDairy){add('1 Becher (ca. 150 g)',150);add('1 Esslöffel (ca. 15 g)',15);}
     if(isOil){add('1 Teelöffel (ca. 5 ml / 4,6 g)',4.6);add('1 Esslöffel (ca. 15 ml / 13,7 g)',13.7);add('Milliliter (ca. 0,91 g/ml)',0.91);}
-    if(isDrink){add('1 kleine Tasse (150 ml)',150);add('1 Tasse (200 ml)',200);add('1 Becher (250 ml)',250);add('Milliliter (ca. 1 g/ml)',1);}
+    if(isDrink){add('1 kleine Tasse (150 ml)',150);add('1 Tasse (200 ml)',200);add('1 Becher (250 ml)',250);add('1 Flasche (0,5 l / 500 ml)',500);add('Milliliter (ca. 1 g/ml)',1);}
     // Common beverage serving sizes; volume is converted to an approximate gram amount
     // (about 1 g/ml for typical drinks). Actual calories still come from the selected food.
     if(isDrink&&/bier|pils|weizen|helles|lager|radler|alkoholfrei|malzbier/.test(name)){
       add('1 Bierflasche (0,33 l)',330);
-      add('1 Bierflasche (0,5 l)',500);
       add('1 kleines Bierglas (0,3 l)',300);
       add('1 großes Bierglas (0,5 l)',500);
       add('1 Maßkrug (1 l)',1000);
