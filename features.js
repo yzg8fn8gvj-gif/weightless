@@ -37,6 +37,12 @@ calc();renderFavs();
   const nameField=nameInput.closest('.field');
   const kcalLabel=form.querySelector('label[for="foodCalories"]');
   const originalKcalLabel=kcalLabel?kcalLabel.textContent:'Kalorien (kcal)';
+  const measureRow=document.createElement('div');measureRow.className='form-row wlbls-measure';
+  measureRow.innerHTML='<div class="field"><label for="wlMainAmount">Menge</label><input id="wlMainAmount" type="number" min="0.1" max="3000" step="0.1" value="1" inputmode="decimal"></div><div class="field"><label for="wlMainUnit">Einheit</label><select id="wlMainUnit"><option value="g">Gramm (g)</option><option value="ml">Milliliter (ml)</option><option value="piece">Stück</option><option value="slice">Scheibe</option><option value="cup">Tasse</option><option value="mug">Becher</option><option value="tsp">Teelöffel</option><option value="tbsp">Esslöffel</option><option value="portion">Portion</option></select></div>';
+  nameField.insertAdjacentElement('afterend',measureRow);
+  const mainAmount=measureRow.querySelector('#wlMainAmount'),mainUnit=measureRow.querySelector('#wlMainUnit');
+  kcalInput.type='text';kcalInput.inputMode='numeric';kcalInput.readOnly=false;kcalInput.placeholder='Kalorien manuell oder Lebensmittel auswählen';
+  if(kcalLabel)kcalLabel.textContent='Kalorien (kcal)';
   let selectedFood=null;
   let searchTimer=null;
   let requestNumber=0;
@@ -51,6 +57,9 @@ calc();renderFavs();
     '.wlbls-portion{display:flex;align-items:end;gap:10px}',
     '.wlbls-portion .field{flex:1;margin-bottom:12px}',
     '.wlbls-portion input{max-width:180px}',
+    '.wlbls-measure{margin:12px 0 0}',
+    '.wlbls-measure .field{flex:1;min-width:0}',
+    '.wlbls-measure input,.wlbls-measure select{width:100%;min-width:0}',
     '.wlbls-source{font-size:10px;color:#77857e;line-height:1.45;margin:9px 0 0}'
   ].join('');
   document.head.appendChild(style);
@@ -62,13 +71,9 @@ calc();renderFavs();
   results.setAttribute('aria-label','Lebensmittel aus dem Bundeslebensmittelschlüssel');
   nameField.insertAdjacentElement('afterend',results);
 
-  const portionWrap=document.createElement('div');
-  portionWrap.className='wlbls-portion hidden';
-  portionWrap.innerHTML='<div class="grid"><div class="field"><label for="wlBlsUnit">Einheit</label><select id="wlBlsUnit"></select></div><div class="field"><label for="wlBlsAmount">Menge</label><input id="wlBlsAmount" type="number" min="0.1" max="3000" step="0.1" value="1" inputmode="decimal"></div></div><div class="small muted" id="wlBlsConversion">Einheit auswählen – Kalorien werden sofort berechnet.</div>';
-  results.insertAdjacentElement('afterend',portionWrap);
-  const unitSelect=portionWrap.querySelector('#wlBlsUnit');
-  const amountInput=portionWrap.querySelector('#wlBlsAmount');
-  let unitOptions=[];
+  const portionWrap=document.createElement('div');portionWrap.className='wlbls-portion hidden';
+  portionWrap.innerHTML='<div class="small muted" id="wlBlsConversion"></div>';results.insertAdjacentElement('afterend',portionWrap);
+  const unitSelect=mainUnit,amountInput=mainAmount;let unitOptions=[];
 
   const details=document.createElement('div');
   details.className='note hidden wlbls-meta';
@@ -122,30 +127,19 @@ calc();renderFavs();
     results.appendChild(p);
   }
 
-  function updatePortion(){
-    if(!selectedFood)return;
-    const option=unitOptions[Number(unitSelect.value)];
-    const amount=number(amountInput.value);
-    if(!option||!Number.isFinite(amount)||amount<=0||amount>3000){
-      kcalInput.value='';
-      $('wlBlsConversion').textContent='Bitte eine gültige Menge eingeben.';
-      details.textContent='Menge prüfen.';
-      return;
-    }
-    const grams=amount*option.grams;
-    if(!Number.isFinite(grams)||grams<=0||grams>3000){kcalInput.value='';details.textContent='Die berechnete Menge liegt außerhalb des zulässigen Bereichs.';return;}
-    const portionKcal=Math.round(selectedFood.kcal*grams/100);
-    kcalInput.value=String(portionKcal);
-    const roundedGrams=Math.round(grams*10)/10;
-    $('wlBlsConversion').textContent='Das entspricht ca. '+fmt(roundedGrams)+' g essbarem Anteil.';
-    details.textContent=selectedFood.name+' · '+selectedFood.kcal+' kcal pro 100 g · '+fmt(amount)+' × '+option.label+' = ca. '+fmt(roundedGrams)+' g · '+portionKcal+' kcal.'+(option.approx?' Die Stück-/Haushaltsmenge ist ein Näherungswert.':'');
+  function updatePortion(){if(!selectedFood)return;const option=unitOptions.find(x=>x.key===unitSelect.value),amount=number(amountInput.value);
+    if(!option||!Number.isFinite(amount)||amount<=0||amount>3000){kcalInput.value='💨';$('wlBlsConversion').textContent='Menge prüfen.';details.textContent='Bitte gültige Menge eingeben.';return;}
+    if(!option.grams){kcalInput.value='💨';$('wlBlsConversion').textContent='Diese Einheit passt nicht zu diesem Lebensmittel.';details.textContent='Keine Berechnung: '+option.label+' ist für '+selectedFood.name+' keine sinnvolle Portionsangabe.';return;}
+    const grams=amount*option.grams;if(!Number.isFinite(grams)||grams<=0||grams>3000){kcalInput.value='💨';details.textContent='Menge außerhalb des zulässigen Bereichs.';return;}
+    const kcal=Math.round(selectedFood.kcal*grams/100);kcalInput.value=String(kcal);$('wlBlsConversion').textContent='Entspricht ca. '+fmt(grams)+' g essbarem Anteil.';
+    details.textContent=selectedFood.name+' · '+selectedFood.kcal+' kcal / 100 g · '+fmt(amount)+' × '+option.label+' = ca. '+fmt(grams)+' g · '+kcal+' kcal. Haushaltsmaße sind Näherungswerte.';
   }
 
   function buildUnitOptions(food){
     const name=food.name.toLocaleLowerCase('de-DE');
     const category=String(food.category||'').toUpperCase();
-    const options=[{label:'Gramm (g)',grams:1,approx:false}];
-    const add=(label,grams,approx=true)=>options.push({label,grams,approx});
+    const options=[{key:'g',label:'Gramm (g)',grams:1,approx:false},{key:'ml',label:'Milliliter (ml)',grams:/wasser|kaffee|tee|saft|milch|getränk|cola|limonade/.test(name)?1:null,approx:true},{key:'piece',label:'Stück',grams:null,approx:true},{key:'slice',label:'Scheibe',grams:null,approx:true},{key:'cup',label:'Tasse',grams:/kaffee|tee|wasser/.test(name)?200:null,approx:true},{key:'mug',label:'Becher',grams:/kaffee|tee|wasser/.test(name)?250:/joghurt|quark|skyr/.test(name)?150:null,approx:true},{key:'tsp',label:'Teelöffel',grams:/öl/.test(name)?4.6:/honig|zucker|marmelade/.test(name)?7:null,approx:true},{key:'tbsp',label:'Esslöffel',grams:/öl/.test(name)?13.7:/honig|zucker|marmelade/.test(name)?20:null,approx:true},{key:'portion',label:'Portion',grams:null,approx:true}];
+    const add=(label,grams,approx=true)=>options.push({key:'preset'+options.length,label,grams,approx});
     const isPear=/birn/.test(name),isApple=/apfel/.test(name),isBanana=/banane/.test(name),isOrange=/orange|mandarine|zitrone/.test(name),isAvocado=/avocado/.test(name),isKiwi=/kiwi/.test(name);
     const isFruit=category==='F'||/obst|beere|frucht/.test(name);
     const isEgg=/ei( |,|$)|eier/.test(name);
@@ -178,35 +172,19 @@ calc();renderFavs();
     if(isDrink){add('1 kleine Tasse (150 ml)',150);add('1 Tasse (200 ml)',200);add('1 Becher (250 ml)',250);add('Milliliter (ca. 1 g/ml)',1);}
     if(isSoup){add('1 Teller (ca. 250 ml)',250);add('1 Tasse (200 ml)',200);}
     if(!isOil&&!isDrink&&!isSoup&&(/soße|sauce|honig|sirup|senf|ketchup|marmelade|konfitüre/.test(name))){add('1 Teelöffel (ca. 5 g)',5);add('1 Esslöffel (ca. 15 g)',15);}
+    const get=key=>options.find(x=>x.key===key),piece=get('piece'),slice=get('slice'),cup=get('cup'),mug=get('mug'),portion=get('portion');
+    if(isPear)piece.grams=170;else if(isApple)piece.grams=150;else if(isBanana)piece.grams=120;else if(isOrange)piece.grams=130;else if(isAvocado)piece.grams=140;else if(isKiwi)piece.grams=75;else if(isEgg)piece.grams=60;else if(vegetableMatch)piece.grams=vegetableMatch[1];else if(isFruit)piece.grams=150;
+    if(isBread)slice.grams=/brötchen|semmel/.test(name)?60:40;else if(isSliceFood)slice.grams=25;
+    if(isDrink){cup.grams=/kaffee|tee|wasser/.test(name)?200:150;mug.grams=250;get('ml').grams=1;}
+    if(isDairy){mug.grams=150;portion.grams=150;}if(isSoup){cup.grams=200;mug.grams=250;portion.grams=250;get('ml').grams=1;}if(isCereal)portion.grams=50;
+    if(isOil){get('ml').grams=0.91;get('tsp').grams=4.6;get('tbsp').grams=13.7;}if(/kaffee|tee|wasser/.test(name)){cup.grams=200;mug.grams=250;}
     return options;
   }
 
-  function clearSelection(clearCalories){
-    selectedFood=null;
-    portionWrap.classList.add('hidden');
-    details.classList.add('hidden');
-    kcalInput.readOnly=false;
-    if(kcalLabel)kcalLabel.textContent=originalKcalLabel;
-    if(clearCalories)kcalInput.value='';
-  }
+  function clearSelection(clearCalories){selectedFood=null;portionWrap.classList.add('hidden');details.classList.add('hidden');kcalInput.readOnly=false;kcalInput.placeholder='Kalorien manuell eingeben';if(kcalLabel)kcalLabel.textContent='Kalorien (kcal)';if(clearCalories)kcalInput.value='';}
 
-  function chooseFood(food){
-    selectedFood=food;
-    nameInput.value=food.name;
-    portionWrap.classList.remove('hidden');
-    details.classList.remove('hidden');
-    kcalInput.readOnly=true;
-    if(kcalLabel)kcalLabel.textContent='Berechnete Kalorien (kcal)';
-    unitOptions=buildUnitOptions(food);
-    unitSelect.replaceChildren();
-    unitOptions.forEach((unit,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=unit.label;unitSelect.appendChild(option);});
-    const drinkFood=/kaffee|tee|wasser|saft|schorle|limonade|cola|getränk|milch/.test(food.name.toLocaleLowerCase('de-DE'));
-    let defaultIndex=drinkFood?unitOptions.findIndex(x=>/Tasse \(200 ml\)/.test(x.label)):-1;
-    if(defaultIndex<0)defaultIndex=unitOptions.findIndex(x=>/Birne, mittel|Apfel, mittel|Banane, mittel|Becher \(150 g\)|Scheibe \(ca\. 40 g\)/.test(x.label));
-    unitSelect.value=String(defaultIndex>=0?defaultIndex:0);
-    amountInput.value='1';
-    updatePortion();
-    results.replaceChildren();
+  function chooseFood(food){selectedFood=food;nameInput.value=food.name;portionWrap.classList.remove('hidden');details.classList.remove('hidden');kcalInput.readOnly=true;kcalInput.placeholder='Automatisch berechnet';if(kcalLabel)kcalLabel.textContent='Berechnete Kalorien (kcal)';
+    unitOptions=buildUnitOptions(food);const lower=food.name.toLocaleLowerCase('de-DE');unitSelect.value=/birn|apfel|banane|orange|tomat|kartoffel/.test(lower)?'piece':/brot|toast|brötchen|käse|schinken/.test(lower)?'slice':/kaffee|tee|wasser/.test(lower)?'cup':'g';amountInput.value='1';updatePortion();results.replaceChildren();
   }
 
   function renderResults(rows,query){
@@ -261,8 +239,9 @@ calc();renderFavs();
     searchTimer=setTimeout(()=>searchFoods(query),250);
   });
 
-  unitSelect.addEventListener('change',updatePortion);
-  amountInput.addEventListener('input',updatePortion);
+  unitSelect.addEventListener('change',updatePortion);amountInput.addEventListener('input',updatePortion);
+  kcalInput.addEventListener('input',()=>{if(!selectedFood)kcalInput.value=kcalInput.value.replace(/[^0-9]/g,'');});
+  form.addEventListener('submit',event=>{if(selectedFood&&!/^\\d+$/.test(kcalInput.value)){event.preventDefault();event.stopImmediatePropagation();}},true);
 
   form.addEventListener('submit',()=>{
     window.setTimeout(()=>{
