@@ -1,0 +1,14 @@
+{
+  "name": "Weightless – dein Kalorienbegleiter",
+  "short_name": "Weightless",
+  "description": "Persönlicher Kalorien- und Punktebegleiter",
+  "lang": "de-DE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8f6",
+  "theme_color": "#111f1b",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
