@@ -64,9 +64,11 @@ calc();renderFavs();
 
   const portionWrap=document.createElement('div');
   portionWrap.className='wlbls-portion hidden';
-  portionWrap.innerHTML='<div class="field"><label for="wlBlsGrams">Wie viel Gramm?</label><input id="wlBlsGrams" type="number" min="1" max="3000" step="1" placeholder="z. B. 150" inputmode="decimal"></div>';
+  portionWrap.innerHTML='<div class="grid"><div class="field"><label for="wlBlsUnit">Einheit</label><select id="wlBlsUnit"></select></div><div class="field"><label for="wlBlsAmount">Menge</label><input id="wlBlsAmount" type="number" min="0.1" max="3000" step="0.1" value="1" inputmode="decimal"></div></div><div class="small muted" id="wlBlsConversion">Einheit auswählen – Kalorien werden sofort berechnet.</div>';
   results.insertAdjacentElement('afterend',portionWrap);
-  const gramsInput=portionWrap.querySelector('#wlBlsGrams');
+  const unitSelect=portionWrap.querySelector('#wlBlsUnit');
+  const amountInput=portionWrap.querySelector('#wlBlsAmount');
+  let unitOptions=[];
 
   const details=document.createElement('div');
   details.className='note hidden wlbls-meta';
@@ -107,7 +109,9 @@ calc();renderFavs();
     const name=String(row.name||row.foodName||row.title||row.label||'').trim();
     const kcal=number(row.kcal??row.macros?.kcal??row.energyKcal??row.calories);
     if(!name||!Number.isFinite(kcal)||kcal<0||kcal>1000)return null;
-    return {id:String(row.id||row.code||name),name,kcal};
+    const id=String(row.id||row.code||name);
+    const category=String(row.category?.key||row.categoryKey||id.charAt(0)||'').toUpperCase();
+    return {id,name,kcal,category};
   }
 
   function setResultMessage(message){
@@ -120,15 +124,57 @@ calc();renderFavs();
 
   function updatePortion(){
     if(!selectedFood)return;
-    const grams=number(gramsInput.value);
-    if(!Number.isFinite(grams)||grams<=0||grams>3000){
+    const option=unitOptions[Number(unitSelect.value)];
+    const amount=number(amountInput.value);
+    if(!option||!Number.isFinite(amount)||amount<=0||amount>3000){
       kcalInput.value='';
-      details.textContent=grams===0?'Gramm eingeben – dann werden die Kalorien automatisch berechnet.':'Bitte eine Portionsmenge zwischen 1 und 3.000 g eingeben.';
+      $('wlBlsConversion').textContent='Bitte eine gültige Menge eingeben.';
+      details.textContent='Menge prüfen.';
       return;
     }
+    const grams=amount*option.grams;
+    if(!Number.isFinite(grams)||grams<=0||grams>3000){kcalInput.value='';details.textContent='Die berechnete Menge liegt außerhalb des zulässigen Bereichs.';return;}
     const portionKcal=Math.round(selectedFood.kcal*grams/100);
     kcalInput.value=String(portionKcal);
-    details.textContent=selectedFood.name+' · '+selectedFood.kcal+' kcal pro 100 g · Deine Portion: '+grams+' g = '+portionKcal+' kcal. Die Werte beziehen sich auf 100 g essbaren Anteil.';
+    const roundedGrams=Math.round(grams*10)/10;
+    $('wlBlsConversion').textContent='Das entspricht ca. '+fmt(roundedGrams)+' g essbarem Anteil.';
+    details.textContent=selectedFood.name+' · '+selectedFood.kcal+' kcal pro 100 g · '+fmt(amount)+' × '+option.label+' = ca. '+fmt(roundedGrams)+' g · '+portionKcal+' kcal.'+(option.approx?' Die Stück-/Haushaltsmenge ist ein Näherungswert.':'');
+  }
+
+  function buildUnitOptions(food){
+    const name=food.name.toLocaleLowerCase('de-DE');
+    const category=String(food.category||'').toUpperCase();
+    const options=[{label:'Gramm (g)',grams:1,approx:false}];
+    const add=(label,grams,approx=true)=>options.push({label,grams,approx});
+    const isPear=/birn/.test(name),isApple=/apfel/.test(name),isBanana=/banane/.test(name),isOrange=/orange|mandarine|zitrone/.test(name),isAvocado=/avocado/.test(name),isKiwi=/kiwi/.test(name);
+    const isFruit=category==='F'||/obst|beere|frucht/.test(name);
+    const isEgg=/ei( |,|$)|eier/.test(name);
+    const isBread=/brot|brötchen|semmel|toast|baguette|knäckebrot|fladenbrot/.test(name);
+    const isSliceFood=/käse|aufschnitt|wurst|schinken|salami/.test(name);
+    const isNut=/nuss|mandel|haselnuss|walnuss|cashew|erdnuss|pistaz/.test(name);
+    const isCereal=/haferflock|müsli|cornflakes|flakes|reis|nudel|pasta|mehl|grieß/.test(name);
+    const isDairy=/milch|joghurt|jogurt|quark|skyr|kefir|buttermilch|sahne/.test(name);
+    const isOil=/öl|olivenöl|sonnenblumenöl/.test(name);
+    const isDrink=(category==='N'||/kaffee|tee|wasser|saft|schorle|limonade|cola|getränk|milch/.test(name))&&!/bohne|gemahlen|pulver|konzentrat/.test(name);
+    const isSoup=/suppe|brühe|bouillon/.test(name);
+    if(isPear){add('1 Birne, klein (ca. 130 g)',130);add('1 Birne, mittel (ca. 170 g)',170);add('1 Birne, groß (ca. 220 g)',220);}
+    else if(isApple){add('1 Apfel, klein (ca. 120 g)',120);add('1 Apfel, mittel (ca. 150 g)',150);add('1 Apfel, groß (ca. 200 g)',200);}
+    else if(isBanana){add('1 Banane, klein (ca. 90 g)',90);add('1 Banane, mittel (ca. 120 g)',120);add('1 Banane, groß (ca. 150 g)',150);}
+    else if(isOrange){add('1 Stück, klein (ca. 100 g)',100);add('1 Stück, mittel (ca. 130 g)',130);add('1 Stück, groß (ca. 180 g)',180);}
+    else if(isAvocado){add('½ Avocado (ca. 70 g)',70);add('1 Avocado (ca. 140 g)',140);}
+    else if(isKiwi){add('1 Kiwi (ca. 75 g)',75);add('2 Kiwi (ca. 150 g)',150);}
+    else if(isFruit){add('1 Stück, klein (ca. 100 g)',100);add('1 Stück, mittel (ca. 150 g)',150);add('1 Stück, groß (ca. 200 g)',200);add('1 Handvoll (ca. 80 g)',80);}
+    if(isEgg){add('1 Ei (ca. 60 g essbarer Anteil)',60);add('2 Eier (ca. 120 g)',120);}
+    if(isBread){add('1 Scheibe (ca. 40 g)',40);add('2 Scheiben (ca. 80 g)',80);if(/brötchen|semmel/.test(name))add('1 Brötchen (ca. 60 g)',60);}
+    if(isSliceFood){add('1 Scheibe (ca. 25 g)',25);add('2 Scheiben (ca. 50 g)',50);}
+    if(isNut){add('1 Esslöffel (ca. 10 g)',10);add('1 Handvoll (ca. 30 g)',30);}
+    if(isCereal){add('1 Esslöffel (ca. 10 g)',10);add('1 Portion / Schale (ca. 50 g)',50);}
+    if(isDairy){add('1 Becher (ca. 150 g)',150);add('1 Esslöffel (ca. 15 g)',15);}
+    if(isOil){add('1 Teelöffel (ca. 5 ml / 4,6 g)',4.6);add('1 Esslöffel (ca. 15 ml / 13,7 g)',13.7);add('Milliliter (ca. 0,91 g/ml)',0.91);}
+    if(isDrink){add('1 kleine Tasse (150 ml)',150);add('1 Tasse (200 ml)',200);add('1 Becher (250 ml)',250);add('Milliliter (ca. 1 g/ml)',1);}
+    if(isSoup){add('1 Teller (ca. 250 ml)',250);add('1 Tasse (200 ml)',200);}
+    if(!isOil&&!isDrink&&!isSoup&&(/soße|sauce|honig|sirup|senf|ketchup|marmelade|konfitüre/.test(name))){add('1 Teelöffel (ca. 5 g)',5);add('1 Esslöffel (ca. 15 g)',15);}
+    return options;
   }
 
   function clearSelection(clearCalories){
@@ -146,8 +192,13 @@ calc();renderFavs();
     portionWrap.classList.remove('hidden');
     details.classList.remove('hidden');
     kcalInput.readOnly=true;
-    if(kcalLabel)kcalLabel.textContent='Kalorien für diese Portion (kcal)';
-    gramsInput.value='';
+    if(kcalLabel)kcalLabel.textContent='Berechnete Kalorien (kcal)';
+    unitOptions=buildUnitOptions(food);
+    unitSelect.replaceChildren();
+    unitOptions.forEach((unit,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=unit.label;unitSelect.appendChild(option);});
+    const defaultIndex=unitOptions.findIndex(x=>/Birne, mittel|Apfel, mittel|Banane, mittel|Tasse \(200 ml\)|Becher \(150 g\)|Scheibe \(ca\. 40 g\)/.test(x.label));
+    unitSelect.value=String(defaultIndex>=0?defaultIndex:0);
+    amountInput.value='1';
     updatePortion();
     results.replaceChildren();
   }
@@ -204,14 +255,17 @@ calc();renderFavs();
     searchTimer=setTimeout(()=>searchFoods(query),250);
   });
 
-  gramsInput.addEventListener('input',updatePortion);
+  unitSelect.addEventListener('change',updatePortion);
+  amountInput.addEventListener('input',updatePortion);
 
   form.addEventListener('submit',()=>{
     if(!nameInput.value.trim()||!kcalInput.value)return;
     window.setTimeout(()=>{
       if(!nameInput.value.trim()){
         clearSelection(true);
-        gramsInput.value='';
+        amountInput.value='1';
+        unitOptions=[];
+        unitSelect.replaceChildren();
         results.replaceChildren();
       }
     },0);
