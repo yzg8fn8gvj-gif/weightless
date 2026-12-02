@@ -27,3 +27,13 @@ Die App speichert Profildaten und Einträge nur lokal im Browser dieses Geräts.
 Eine direkte Apple-Health-Verknüpfung ist in einer reinen Web-App nicht möglich. Dafür wird eine native iOS-App bzw. eine native Komponente mit HealthKit-Berechtigung benötigt. Die aktuelle Version bietet eine manuelle Eingabe von Aktivitätskalorien.
 
 Das Kalorienziel ist eine grobe Orientierung und keine medizinische Empfehlung. Die Mifflin-St.-Jeor-Formel liefert eine Schätzung, keine Messung. Die App ist nicht für Minderjährige oder medizinisch betreute Ernährungssituationen ausgelegt.
+
+
+## Food tools (added)
+
+- **Nutrition label photo:** the app loads Tesseract.js from a CDN and attempts OCR on the label. The kcal/100 g result is only a best-effort extraction and must be checked against the package. If OCR fails, enter the value manually.
+- **Serving slider:** set grams and calculate kcal and points instantly (10 kcal = 1 point).
+- **Saved meals:** save kcal per serving and add favorites to the daily food log with one tap.
+- **Meal photo estimate:** optional interface for a secure AI proxy. Configure its URL in the Scanner tab. It receives a multipart request with field `image` and should return JSON such as `{"name":"Meal","kcal":650,"confidence":"medium"}`. Do not put an AI provider API key in this public client app. The estimate can be edited before logging.
+
+The AI proxy is not included or hosted by GitHub Pages; photo estimation remains unavailable until a trusted endpoint is configured.
