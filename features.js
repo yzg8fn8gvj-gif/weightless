@@ -64,7 +64,7 @@ calc();renderFavs();
 
   const portionWrap=document.createElement('div');
   portionWrap.className='wlbls-portion hidden';
-  portionWrap.innerHTML='<div class="field"><label for="wlBlsGrams">Portionsmenge (g)</label><input id="wlBlsGrams" type="number" min="1" max="3000" step="1" value="100" inputmode="decimal"></div>';
+  portionWrap.innerHTML='<div class="field"><label for="wlBlsGrams">Wie viel Gramm?</label><input id="wlBlsGrams" type="number" min="1" max="3000" step="1" placeholder="z. B. 150" inputmode="decimal"></div>';
   results.insertAdjacentElement('afterend',portionWrap);
   const gramsInput=portionWrap.querySelector('#wlBlsGrams');
 
@@ -123,7 +123,7 @@ calc();renderFavs();
     const grams=number(gramsInput.value);
     if(!Number.isFinite(grams)||grams<=0||grams>3000){
       kcalInput.value='';
-      details.textContent='Bitte eine Portionsmenge zwischen 1 und 3.000 g eingeben.';
+      details.textContent=grams===0?'Gramm eingeben – dann werden die Kalorien automatisch berechnet.':'Bitte eine Portionsmenge zwischen 1 und 3.000 g eingeben.';
       return;
     }
     const portionKcal=Math.round(selectedFood.kcal*grams/100);
@@ -147,7 +147,7 @@ calc();renderFavs();
     details.classList.remove('hidden');
     kcalInput.readOnly=true;
     if(kcalLabel)kcalLabel.textContent='Kalorien für diese Portion (kcal)';
-    gramsInput.value='100';
+    gramsInput.value='';
     updatePortion();
     results.replaceChildren();
   }
