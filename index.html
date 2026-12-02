@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Weightless">
-  <meta name="description" content="Dein persönlicher Kalorien- und Punktebegleiter.">
+  <meta name="description" content="Dein persönlicher Kalorienbegleiter.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon.svg">
@@ -153,12 +153,12 @@
           <div class="card metric-card">
             <div class="eyebrow">Dein Tagesstand</div>
             <div class="metric-big" id="remainingPoints">–</div>
-            <div class="metric-caption">Punkte übrig</div>
+            <div class="metric-caption">kcal übrig</div>
             <div class="progress"><span id="foodProgress"></span></div>
             <div class="metric-caption" id="progressCaption">Noch nichts eingetragen</div>
           </div>
           <div class="card">
-            <div class="section-head" style="margin:0 0 12px"><h3>Dein Tagesbudget</h3><span class="tag">1 Punkt = 10 kcal</span></div>
+            <div class="section-head" style="margin:0 0 12px"><h3>Dein Tagesbudget</h3><span class="tag">Kalorienbudget</span></div>
             <div class="triple">
               <div class="stat"><span>Basisziel</span><strong id="baseTarget">–</strong><small>kcal</small></div>
               <div class="stat"><span>Bewegung</span><strong id="moveBonus">0</strong><small>Bonus-kcal</small></div>
@@ -425,27 +425,27 @@
       const movementBonus=Math.floor(active/20)*10;
       const stats=profileStats(state.profile);
       const budget=stats.target+movementBonus;
-      const foodPoints=eaten/10,basePoints=stats.target/10,movePoints=movementBonus/10;
-      return {day,food,activity,eaten,active,movementBonus,stats,budget,foodPoints,basePoints,movePoints,remaining:(budget-eaten)/10};
+      
+      return {day,food,activity,eaten,active,movementBonus,stats,budget,remaining:budget-eaten};
     }
     function entryHTML(item,type){
       const isFood=type==='food';
       const kcal=Number(item.kcal);
-      const points=isFood?kcal/10:Math.floor(kcal/20);
+      
       const time=item.created?' · '+formatTime(item.created):'';
-      return '<div class="log-item"><div class="log-main"><div class="log-title">'+escapeHTML(item.name)+'</div><div class="log-sub">'+(isFood?'Essen':'Bewegung')+' · '+formatDate(item.date)+time+'</div></div><div class="log-value"><strong>'+fmt(kcal)+' kcal</strong><small>'+fmt(points,1)+' '+(isFood?'Essenspunkte':'Bonus-Punkte')+'</small></div><button class="del" type="button" aria-label="Eintrag löschen" data-delete="'+type+'" data-id="'+escapeHTML(item.id)+'">×</button></div>';
+      return '<div class="log-item"><div class="log-main"><div class="log-title">'+escapeHTML(item.name)+'</div><div class="log-sub">'+(isFood?'Essen':'Bewegung')+' · '+formatDate(item.date)+time+'</div></div><div class="log-value"><strong>'+fmt(kcal)+' kcal</strong></div><button class="del" type="button" aria-label="Eintrag löschen" data-delete="'+type+'" data-id="'+escapeHTML(item.id)+'">×</button></div>';
     }
     function renderDashboard(){
       const d=dailyData();
       $('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
-      $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining,1);
+      $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining)+' kcal';
       $('baseTarget').textContent=fmt(d.stats.target);
       $('moveBonus').textContent=fmt(d.movementBonus);
       $('eatenKcal').textContent=fmt(d.eaten);
       const totalBudget=Math.max(1,d.budget);
       const pct=Math.min(100,Math.max(0,d.eaten/totalBudget*100));
       $('foodProgress').style.width=pct+'%';
-      $('progressCaption').textContent=fmt(d.eaten)+' von '+fmt(d.budget)+' kcal Budget verbraucht · '+fmt(d.foodPoints,1)+' Essenspunkte';
+      $('progressCaption').textContent=fmt(d.eaten)+' von '+fmt(d.budget)+' kcal Budget verbraucht';
       $('todayFoodList').innerHTML=d.food.length?d.food.map(x=>entryHTML(x,'food')).join(''):'<div class="empty">Noch keine Mahlzeiten eingetragen.</div>';
       $('todayActivityList').innerHTML=d.activity.length?d.activity.map(x=>entryHTML(x,'activity')).join(''):'<div class="empty">Noch keine Bewegung eingetragen.</div>';
       $('todayCounts').textContent=d.food.length+' Essen · '+d.activity.length+' Aktivitäten';
