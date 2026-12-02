@@ -71,13 +71,24 @@
     .form-row .field{flex:1;min-width:0;margin:0}
     .form-row .primary{white-space:nowrap}
     .log-list{display:flex;flex-direction:column}
-    .log-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .dashboard-log-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+    .dashboard-log-grid>div{min-width:0}
+    .log-item{display:grid;grid-template-columns:minmax(0,1fr) auto 30px;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);min-width:0}
     .log-item:last-child{border-bottom:0}
-    .log-title{font-weight:700;overflow-wrap:anywhere}
-    .log-sub{font-size:11px;color:var(--muted);margin-top:2px}
-    .log-value{text-align:right;font-weight:800;white-space:nowrap}
-    .log-value small{display:block;font-size:10px;color:var(--muted);font-weight:600}
-    .del{border:0;background:transparent;color:#a0aaa5;font-size:18px;padding:5px 7px}
+    .log-main{min-width:0}
+    .log-title{font-weight:750;line-height:1.32;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+    .log-sub{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+    .log-value{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .log-value small{display:block;font-size:10px;color:var(--muted);font-weight:650;white-space:normal}
+    .del{border:0;background:#f2f6f3;color:#819088;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:19px;line-height:1;padding:0}
+    .del:active{background:#e5eee8}
+    .history-day{border:1px solid var(--line);border-radius:15px;margin:10px 0;background:#fbfdfb;overflow:hidden}
+    .history-day summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;cursor:pointer}
+    .history-day summary::-webkit-details-marker{display:none}
+    .history-main{display:flex;flex-direction:column;min-width:0}
+    .history-main small{font-size:11px;color:var(--muted);margin-top:3px}
+    .history-total{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .history-day-list{padding:0 14px 8px;border-top:1px solid var(--line)}
     .tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
     .tab{border:0;background:transparent;color:#7a8781;padding:8px 3px;border-radius:12px;font-size:10px;font-weight:750}
     .tab .ico{font-size:19px;display:block;margin-bottom:2px}
@@ -92,8 +103,8 @@
     .pill{display:inline-flex;align-items:center;border-radius:99px;padding:5px 9px;background:#f0f5f2;color:#52665b;font-size:11px;font-weight:700}
     .foot{font-size:11px;color:#87928d;line-height:1.5;margin:20px 2px}
     .inline-actions{display:flex;gap:9px;flex-wrap:wrap}
-    @media(min-width:700px){main{padding-top:30px}.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.dashboard-grid .card{margin-bottom:0}.hero{margin-top:28px}.wide{grid-column:1/-1}}
-    @media(max-width:420px){.wrap{width:min(100% - 24px,980px)}.card{padding:17px;border-radius:19px}.grid{gap:9px}.triple{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:18px}.form-row{gap:7px}.form-row .primary{padding:12px}.lock-panel{padding:21px}}
+    @media(min-width:700px){main{padding-top:30px}.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.dashboard-grid .card{margin-bottom:0}.dashboard-log-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.hero{margin-top:28px}.wide{grid-column:1/-1}}
+    @media(max-width:420px){.wrap{width:min(100% - 24px,980px)}.card{padding:17px;border-radius:19px}.grid{gap:9px}.triple{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:18px}.form-row{gap:7px}.form-row .primary{padding:12px}.lock-panel{padding:21px}.log-item{grid-template-columns:minmax(0,1fr) auto 28px;gap:8px}.log-value{font-size:14px}.del{width:28px;height:28px}}
   </style>
 </head>
 <body>
@@ -106,13 +117,13 @@
 
   <main class="wrap">
     <section id="lockScreen" class="lock-wrap">
-      <div class="hero"><div class="eyebrow">Willkommen bei Weightless</div><h2 id="lockTitle">Dein persönlicher Neustart.</h2><p class="sub" id="lockSubtitle">Lege zuerst eine vierstellige PIN fest. Deine Daten bleiben auf diesem Gerät.</p></div>
+      <div class="hero"><div class="eyebrow">Willkommen bei Weightless</div><h2 id="lockTitle">Dein persönlicher Neustart.</h2><p class="sub" id="lockSubtitle">Lege deinen vierstelligen Zugangscode fest. Deine Daten werden auf diesem Gerät gespeichert.</p></div>
       <div class="card lock-panel">
         <form id="pinForm">
-          <div class="field"><label for="pin">Vierstellige PIN</label><input id="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="••••" required></div>
+          <div class="field"><label for="pin">Dein vierstelliger Zugangscode</label><input id="pin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="••••" required></div>
           <div class="field hidden" id="confirmPinWrap"><label for="confirmPin">PIN wiederholen</label><input id="confirmPin" class="pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="new-password" placeholder="••••"></div>
           <p class="small muted" id="pinError" role="alert"></p>
-          <button class="primary full" id="pinSubmit" type="submit">PIN festlegen</button>
+          <button class="primary full" id="pinSubmit" type="submit">Code speichern</button>
         </form>
         <p class="foot">Wichtig: Die PIN sperrt nur die App-Oberfläche und verschlüsselt die lokalen Daten nicht. Schütze dein iPhone unbedingt mit Face ID oder Gerätecode und nutze die App nicht auf einem gemeinsam verwendeten Gerät.</p>
       </div>
@@ -171,7 +182,7 @@
           </div>
           <div class="card wide">
             <div class="section-head" style="margin-top:0"><h3>Heute im Überblick</h3><span class="muted small" id="todayCounts"></span></div>
-            <div class="grid">
+            <div class="dashboard-log-grid">
               <div><div class="eyebrow">Essen</div><div class="log-list" id="todayFoodList"></div></div>
               <div><div class="eyebrow">Bewegung</div><div class="log-list" id="todayActivityList"></div></div>
             </div>
@@ -183,7 +194,7 @@
       <div id="trackingScreen" class="screen">
         <div class="hero"><div class="eyebrow">Dein Verlauf</div><h2>Alles im Blick.</h2><p class="sub">Deine Einträge bleiben nach Tagen getrennt. So kannst du nachvollziehen, wie du isst und dich bewegst.</p></div>
         <div class="card"><h3>Heutige Einträge</h3><div class="log-list" id="allTodayList"></div></div>
-        <div class="card"><h3>Letzte Tage</h3><div id="recentDays"></div></div>
+        <div class="card"><h3>Gesamter Verlauf</h3><p class="small muted">Tippe einen Tag an, um alle gespeicherten Einträge zu sehen.</p><div id="recentDays"></div></div>
       </div>
 
       <div id="weightScreen" class="screen">
@@ -221,9 +232,9 @@
         </div>
         <div class="card">
           <h3>PIN und Datensicherung</h3>
-          <p class="muted small">Die PIN wird als Hash gespeichert. Profildaten und Einträge liegen lokal im Browser, sind aber nicht zusätzlich verschlüsselt. Die PIN ist daher kein Schutz gegen technisch versierte Personen mit Zugriff auf das Gerät.</p>
-          <div class="inline-actions"><button class="secondary" id="changePinButton" type="button">PIN ändern</button><button class="secondary" id="exportButton" type="button">Backup exportieren</button><button class="secondary" id="importButton" type="button">Backup importieren</button><input id="importFile" class="hidden" type="file" accept="application/json"></div>
-          <p class="small muted" style="margin-top:12px">Bei gelöschten Browserdaten oder einem Gerätewechsel kann dein Verlauf verloren gehen. Exportiere deshalb gelegentlich ein Backup.</p>
+          <p class="muted small">Dein Zugangscode wird als Hash gespeichert. Profildaten und Einträge bleiben lokal auf diesem Gerät und werden zusätzlich in einer Browser-Datenbank gespiegelt. Die Daten selbst sind nicht verschlüsselt.</p>
+          <div class="inline-actions"><button class="secondary" id="changePinButton" type="button">Code ändern</button><button class="secondary" id="exportButton" type="button">Backup exportieren</button><button class="secondary" id="importButton" type="button">Backup importieren</button><input id="importFile" class="hidden" type="file" accept="application/json"></div><p id="storageStatus" class="small muted" role="status" aria-live="polite">Automatische Speicherung wird vorbereitet …</p>
+          <p class="small muted" style="margin-top:12px">Die App speichert automatisch. Trotzdem gilt: Werden Website-Daten oder der Browser gelöscht, kann auch die lokale Sicherung verschwinden. Exportiere deshalb regelmäßig ein Backup und öffne Weightless immer im selben Browser.</p>
         </div>
         <div class="card">
           <h3>Alle Daten löschen</h3><p class="muted small">Entfernt Profil, Einträge und PIN von diesem Gerät. Das lässt sich nicht rückgängig machen.</p>
@@ -242,17 +253,122 @@
 
   <script>
     const KEY = 'weightless.local.v1';
+    const SAVED_AT_KEY = KEY + '.savedAt';
+    const DB_NAME = 'weightless-local-backup';
+    const DB_STORE = 'snapshots';
     const $ = (id) => document.getElementById(id);
     let state = null;
     let unlocked = false;
     let idleTimer = null;
+    let storageReady = false;
+    let dbPromise = null;
+    let saveQueue = Promise.resolve();
+    let saveSequence = 0;
 
     function blankState(){return {security:null,profile:null,settings:{deficit:400},food:[],activity:[],weights:[]};}
+    function normaliseState(value){
+      const base=blankState();
+      if(!value||typeof value!=='object')return base;
+      return Object.assign(base,value,{
+        settings:Object.assign({},base.settings,value.settings||{}),
+        food:Array.isArray(value.food)?value.food:[],
+        activity:Array.isArray(value.activity)?value.activity:[],
+        weights:Array.isArray(value.weights)?value.weights:[]
+      });
+    }
     function loadState(){
-      try{const raw=localStorage.getItem(KEY);if(!raw)return blankState();const parsed=JSON.parse(raw);return Object.assign(blankState(),parsed);}
+      try{const raw=localStorage.getItem(KEY);if(!raw)return blankState();return normaliseState(JSON.parse(raw));}
       catch(e){return blankState();}
     }
-    function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+    function setStorageStatus(message,isError=false){
+      const el=$('storageStatus');
+      if(!el)return;
+      el.textContent=message;
+      el.style.color=isError?'#a23f3f':'';
+    }
+    function openDatabase(){
+      if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB ist nicht verfügbar.'));
+      if(!dbPromise){
+        dbPromise=new Promise((resolve,reject)=>{
+          const request=indexedDB.open(DB_NAME,1);
+          request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'key'});};
+          request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>db.close();resolve(db);};
+          request.onerror=()=>reject(request.error||new Error('Datenbank konnte nicht geöffnet werden.'));
+          request.onblocked=()=>reject(new Error('Datenbank ist durch einen anderen Tab blockiert.'));
+        });
+      }
+      return dbPromise;
+    }
+    async function readDatabaseState(){
+      const db=await openDatabase();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction(DB_STORE,'readonly');
+        const request=tx.objectStore(DB_STORE).get('app-state');
+        request.onsuccess=()=>resolve(request.result||null);
+        request.onerror=()=>reject(request.error||new Error('Sicherung konnte nicht gelesen werden.'));
+      });
+    }
+    async function writeDatabaseState(payload,savedAt){
+      const db=await openDatabase();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction(DB_STORE,'readwrite');
+        tx.objectStore(DB_STORE).put({key:'app-state',payload:payload,savedAt:savedAt});
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error||new Error('Sicherung konnte nicht geschrieben werden.'));
+        tx.onabort=()=>reject(tx.error||new Error('Sicherung wurde abgebrochen.'));
+      });
+    }
+    async function clearDatabaseState(){
+      const db=await openDatabase();
+      return new Promise((resolve,reject)=>{
+        const tx=db.transaction(DB_STORE,'readwrite');
+        tx.objectStore(DB_STORE).delete('app-state');
+        tx.oncomplete=()=>resolve();
+        tx.onerror=()=>reject(tx.error||new Error('Sicherung konnte nicht gelöscht werden.'));
+        tx.onabort=()=>reject(tx.error||new Error('Löschen wurde abgebrochen.'));
+      });
+    }
+    async function initialiseStorage(){
+      let localRaw=null,localSavedAt=0;
+      try{localRaw=localStorage.getItem(KEY);localSavedAt=Number(localStorage.getItem(SAVED_AT_KEY)||0);}catch(e){}
+      state=loadState();
+      let backup=null;
+      try{backup=await readDatabaseState();}catch(e){}
+      if(backup&&backup.payload&&(!localRaw||!localSavedAt||Number(backup.savedAt)>localSavedAt)){
+        state=normaliseState(backup.payload);
+        try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(SAVED_AT_KEY,String(backup.savedAt||Date.now()));}catch(e){}
+      }else if(localRaw){
+        const stamp=localSavedAt||Date.now();
+        try{await writeDatabaseState(state,stamp);}catch(e){}
+        try{if(!localSavedAt)localStorage.setItem(SAVED_AT_KEY,String(stamp));}catch(e){}
+      }
+      try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(e){}
+      storageReady=true;
+      setupLockScreen();
+      if(backup&&backup.payload)setStorageStatus('Gespeicherte Daten geladen · letzte Sicherung '+new Date(backup.savedAt).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}));
+      else if(localRaw)setStorageStatus('Vorhandene Daten übernommen und zusätzlich gesichert.');
+      else setStorageStatus('Automatische Speicherung ist bereit.');
+    }
+    function save(){
+      const serialized=JSON.stringify(state);
+      const savedAt=Date.now();
+      let localSaved=false;
+      try{localStorage.setItem(KEY,serialized);localStorage.setItem(SAVED_AT_KEY,String(savedAt));localSaved=true;}catch(e){}
+      const sequence=++saveSequence;
+      let snapshot;
+      try{snapshot=JSON.parse(serialized);}catch(e){return localSaved;}
+      if(!('indexedDB' in window)){
+        setStorageStatus(localSaved?'Auf diesem Gerät gespeichert. Die zusätzliche Sicherung ist in diesem Browser nicht verfügbar.':'Speichern fehlgeschlagen. Bitte exportiere ein Backup.',!localSaved);
+        return localSaved;
+      }
+      setStorageStatus(localSaved?'Speichern …':'Browser-Speicher nicht erreichbar · zusätzliche Sicherung läuft …',!localSaved);
+      saveQueue=saveQueue.catch(()=>{}).then(()=>writeDatabaseState(snapshot,savedAt)).then(()=>{
+        if(sequence===saveSequence)setStorageStatus('Gespeichert · '+new Date(savedAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}));
+      }).catch(()=>{
+        if(sequence===saveSequence)setStorageStatus(localSaved?'Im Browser gespeichert · Zusatzsicherung fehlgeschlagen.':'Speichern fehlgeschlagen. Bitte exportiere ein Backup.',true);
+      });
+      return localSaved;
+    }
     function bytesToHex(bytes){return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');}
     async function hashPin(pin,saltHex){
       const salt=new Uint8Array(saltHex.match(/.{1,2}/g).map(x=>parseInt(x,16)));
@@ -267,10 +383,11 @@
       $('pin').value='';$('confirmPin').value='';$('pinError').textContent='';
       const first=!state.security;
       $('lockTitle').textContent=first?'Dein persönlicher Neustart.':'Schön, dass du weitermachst.';
-      $('lockSubtitle').textContent=first?'Lege zuerst eine vierstellige PIN fest. Deine Daten bleiben auf diesem Gerät.':'Gib deine vierstellige PIN ein, um Weightless zu öffnen.';
+      $('lockSubtitle').textContent=first?'Lege deinen vierstelligen Zugangscode fest. Deine Daten werden auf diesem Gerät gespeichert.':'Gib deinen Zugangscode ein, um Weightless zu öffnen.';
       $('confirmPinWrap').classList.toggle('hidden',!first);
       $('confirmPin').required=first;
-      $('pinSubmit').textContent=first?'PIN festlegen':'Entsperren';
+      $('pinSubmit').textContent=!storageReady?'Daten werden geladen …':(first?'Code speichern':'Anmelden');
+      $('pinSubmit').disabled=!storageReady;
       $('pin').setAttribute('autocomplete',first?'new-password':'current-password');
     }
     async function unlock(){
@@ -288,6 +405,7 @@
     }
     function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
     function formatDate(key){const p=key.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
+    function formatTime(timestamp){return timestamp?new Date(timestamp).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';}
     function fmt(n,dec=0){return Number(n||0).toLocaleString('de-DE',{minimumFractionDigits:dec,maximumFractionDigits:dec});}
     function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
     function profileStats(p){
@@ -312,9 +430,10 @@
     }
     function entryHTML(item,type){
       const isFood=type==='food';
-      const kcal=isFood?item.kcal:item.kcal;
-      const points=isFood?Number(kcal)/10:Math.floor(Number(kcal)/20);
-      return '<div class="log-item"><div style="min-width:0"><div class="log-title">'+escapeHTML(item.name)+'</div><div class="log-sub">'+(isFood?'Essen':'Bewegung')+' · '+formatDate(item.date)+'</div></div><div class="log-value">'+fmt(kcal)+' kcal<small>'+fmt(points,1)+' '+(isFood?'Essenspunkte':'Bonus-Punkte')+'</small></div><button class="del" type="button" aria-label="Eintrag löschen" data-delete="'+type+'" data-id="'+escapeHTML(item.id)+'">×</button></div>';
+      const kcal=Number(item.kcal);
+      const points=isFood?kcal/10:Math.floor(kcal/20);
+      const time=item.created?' · '+formatTime(item.created):'';
+      return '<div class="log-item"><div class="log-main"><div class="log-title">'+escapeHTML(item.name)+'</div><div class="log-sub">'+(isFood?'Essen':'Bewegung')+' · '+formatDate(item.date)+time+'</div></div><div class="log-value"><strong>'+fmt(kcal)+' kcal</strong><small>'+fmt(points,1)+' '+(isFood?'Essenspunkte':'Bonus-Punkte')+'</small></div><button class="del" type="button" aria-label="Eintrag löschen" data-delete="'+type+'" data-id="'+escapeHTML(item.id)+'">×</button></div>';
     }
     function renderDashboard(){
       const d=dailyData();
@@ -339,12 +458,22 @@
     }
     function renderTracking(){
       const d=dailyData();
-      const all=[...d.food.map(x=>Object.assign({kind:'food'},x)),...d.activity.map(x=>Object.assign({kind:'activity'},x))].sort((a,b)=>a.created-b.created);
-      $('allTodayList').innerHTML=all.length?all.map(x=>entryHTML(x,x.kind)).join(''):'<div class="empty">Heute ist noch nichts eingetragen.</div>';
+      const today=[...d.food.map(x=>Object.assign({kind:'food'},x)),...d.activity.map(x=>Object.assign({kind:'activity'},x))].sort((a,b)=>a.created-b.created);
+      $('allTodayList').innerHTML=today.length?today.map(x=>entryHTML(x,x.kind)).join(''):'<div class="empty">Heute ist noch nichts eingetragen.</div>';
       const days={};
-      [...state.food.map(x=>Object.assign({kind:'food'},x)),...state.activity.map(x=>Object.assign({kind:'activity'},x))].forEach(x=>{days[x.date]=days[x.date]||{food:0,activity:0,foodCount:0,activityCount:0};if(x.kind==='food'){days[x.date].food+=Number(x.kcal);days[x.date].foodCount++;}else{days[x.date].activity+=Number(x.kcal);days[x.date].activityCount++;}});
-      const keys=Object.keys(days).sort().reverse().filter(x=>x!==todayKey()).slice(0,7);
-      $('recentDays').innerHTML=keys.length?keys.map(k=>'<div class="weight-row"><div><strong>'+formatDate(k)+'</strong><div class="log-sub">'+days[k].foodCount+' Essenseinträge · '+days[k].activityCount+' Bewegungseinträge</div></div><div style="text-align:right"><strong>'+fmt(days[k].food)+' kcal</strong><div class="log-sub">gegessen · '+fmt(days[k].activity)+' aktiv</div></div></div>').join(''):'<div class="empty">Sobald du Einträge an mehreren Tagen hast, erscheint hier dein Verlauf.</div>';
+      [...state.food.map(x=>Object.assign({kind:'food'},x)),...state.activity.map(x=>Object.assign({kind:'activity'},x))].forEach(x=>{
+        days[x.date]=days[x.date]||{food:0,activity:0,foodCount:0,activityCount:0,items:[]};
+        days[x.date].items.push(x);
+        if(x.kind==='food'){days[x.date].food+=Number(x.kcal);days[x.date].foodCount++;}
+        else{days[x.date].activity+=Number(x.kcal);days[x.date].activityCount++;}
+      });
+      const keys=Object.keys(days).sort().reverse().filter(x=>x!==todayKey());
+      $('recentDays').innerHTML=keys.length?keys.map(k=>{
+        const day=days[k];
+        const items=day.items.sort((a,b)=>a.created-b.created).map(x=>entryHTML(x,x.kind)).join('');
+        const summary=day.foodCount+' Essen · '+day.activityCount+' Aktivitäten · '+fmt(day.activity)+' Aktivitäts-kcal';
+        return '<details class="history-day"><summary><span class="history-main"><strong>'+formatDate(k)+'</strong><small>'+summary+'</small></span><span class="history-total">'+fmt(day.food)+' kcal</span></summary><div class="history-day-list">'+items+'</div></details>';
+      }).join(''):'<div class="empty">Deine vergangenen Tage erscheinen hier automatisch.</div>';
       bindDeleteButtons();
     }
     function renderWeight(){
@@ -397,13 +526,13 @@
     $('pinForm').addEventListener('submit',async e=>{
       e.preventDefault();$('pinError').textContent='';
       const pin=$('pin').value;
-      if(!/^\d{4}$/.test(pin)){$('pinError').textContent='Bitte genau vier Ziffern eingeben.';return;}
+      if(!/^\d{4}$/.test(pin)){$('pinError').textContent='Bitte genau vier Ziffern als Zugangscode eingeben.';return;}
       if(!state.security){
-        if(pin!==$('confirmPin').value){$('pinError').textContent='Die beiden PIN-Eingaben stimmen nicht überein.';return;}
+        if(pin!==$('confirmPin').value){$('pinError').textContent='Die beiden Code-Eingaben stimmen nicht überein.';return;}
         const salt=randomSalt();state.security={salt:salt,hash:await hashPin(pin,salt)};save();$('pin').value='';$('confirmPin').value='';unlock();
       }else{
         const candidate=await hashPin(pin,state.security.salt);
-        if(candidate!==state.security.hash){$('pinError').textContent='Diese PIN ist leider falsch.';$('pin').value='';return;}
+        if(candidate!==state.security.hash){$('pinError').textContent='Dieser Zugangscode ist leider falsch.';$('pin').value='';return;}
         $('pin').value='';unlock();
       }
     });
@@ -426,15 +555,15 @@
     document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
     $('lockButton').addEventListener('click',lockApp);
     $('changePinButton').addEventListener('click',async()=>{
-      const old=prompt('Bitte gib zuerst deine aktuelle vierstellige PIN ein.');
+      const old=prompt('Bitte gib zuerst deinen aktuellen vierstelligen Zugangscode ein.');
       if(old===null)return;
-      if(!/^\d{4}$/.test(old)||await hashPin(old,state.security.salt)!==state.security.hash){alert('Die bisherige PIN stimmt nicht.');return;}
-      const next=prompt('Neue vierstellige PIN eingeben:');
+      if(!/^\d{4}$/.test(old)||await hashPin(old,state.security.salt)!==state.security.hash){alert('Der bisherige Zugangscode stimmt nicht.');return;}
+      const next=prompt('Neuen vierstelligen Zugangscode eingeben:');
       if(next===null)return;
-      if(!/^\d{4}$/.test(next)){alert('Die PIN muss aus genau vier Ziffern bestehen.');return;}
-      const confirmPin=prompt('Neue PIN wiederholen:');
-      if(next!==confirmPin){alert('Die PIN-Eingaben stimmen nicht überein.');return;}
-      const salt=randomSalt();state.security={salt:salt,hash:await hashPin(next,salt)};save();alert('PIN wurde geändert.');
+      if(!/^\d{4}$/.test(next)){alert('Der Zugangscode muss aus genau vier Ziffern bestehen.');return;}
+      const confirmPin=prompt('Neuen Zugangscode wiederholen:');
+      if(next!==confirmPin){alert('Die Code-Eingaben stimmen nicht überein.');return;}
+      const salt=randomSalt();state.security={salt:salt,hash:await hashPin(next,salt)};save();alert('Zugangscode wurde geändert.');
     });
     $('exportButton').addEventListener('click',()=>{
       try{
@@ -452,16 +581,21 @@
       catch(err){alert('Das Backup konnte nicht gelesen werden.');}
       e.target.value='';
     });
-    $('resetButton').addEventListener('click',()=>{
-      if(!confirm('Wirklich alle Weightless-Daten und die PIN von diesem Gerät löschen?'))return;
-      localStorage.removeItem(KEY);state=blankState();unlocked=false;setupLockScreen();showOnly('lockScreen');
+    $('resetButton').addEventListener('click',async()=>{
+      if(!confirm('Wirklich alle Weightless-Daten und den Zugangscode von diesem Gerät löschen?'))return;
+      try{localStorage.removeItem(KEY);localStorage.removeItem(SAVED_AT_KEY);}catch(e){}
+      try{await clearDatabaseState();}catch(e){}
+      state=blankState();unlocked=false;storageReady=true;setupLockScreen();showOnly('lockScreen');
+      setStorageStatus('Alle lokalen Daten wurden gelöscht.');
     });
     ['click','keydown','touchstart','input'].forEach(evt=>document.addEventListener(evt,()=>{if(unlocked)startIdleTimer();},{passive:true}));
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)lockApp();});
     state=loadState();
+    $('pinSubmit').disabled=true;
+    $('pinError').textContent='Gespeicherte Daten werden geprüft …';
     if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    setupLockScreen();
     window.WeightlessApp={getState:()=>state,save:()=>save(),addFood:(name,kcal,source='quick-tool')=>{state.food.push({id:crypto.randomUUID(),date:todayKey(),name,kcal:Math.round(Number(kcal)),created:Date.now(),source});save();renderAll();},refresh:()=>renderAll()};
+    initialiseStorage().catch(()=>{storageReady=true;setupLockScreen();setStorageStatus('Die Zusatzsicherung konnte nicht geöffnet werden. Deine Browser-Speicherung ist weiterhin aktiv.',true);});
 
   </script>
   <script src="./features.js"></script>
