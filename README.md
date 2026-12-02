@@ -46,3 +46,5 @@ The AI proxy is not included or hosted by GitHub Pages; photo estimation remains
 - Such-API / technische JSON-Aufbereitung: FoodIndex, https://food-index.de/developers (unabhängiges Angebot, keine amtliche Stelle).
 - Nur der eingegebene Suchbegriff wird an die FoodIndex-API gesendet. Profil, Gewicht, PIN und Ernährungstagebuch bleiben lokal auf dem Gerät. Eine Internetverbindung ist für die Suche erforderlich.
 - BLS-Werte sind durchschnittliche Angaben je 100 g essbaren Anteil. Bei Markenprodukten und verpackter Ware hat die Nährwerttabelle auf der konkreten Verpackung Vorrang; hierfür ist der Foto-Scanner vorgesehen.
+
+- **Haushaltsmaße beim Essen-Tracking:** Nach der Lebensmittelauswahl kann die Portion je nach Lebensmittel als Stück, Scheibe, Tasse, Becher, Esslöffel, Teelöffel, Handvoll, Milliliter oder Gramm eingegeben werden. Für typische Stück- und Haushaltsmaße werden hinterlegte Durchschnittsgewichte verwendet; die Umrechnung ist als Näherung gekennzeichnet. Die BLS-Nährwerte selbst bleiben pro 100 g essbarem Anteil.
