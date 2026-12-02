@@ -437,8 +437,13 @@
       const salt=randomSalt();state.security={salt:salt,hash:await hashPin(next,salt)};save();alert('PIN wurde geändert.');
     });
     $('exportButton').addEventListener('click',()=>{
-      const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-      a.href=url;a.download='weightless-backup-'+todayKey()+'.json';a.click();URL.revokeObjectURL(url);
+      try{
+        const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='weightless-backup-'+todayKey()+'.json';
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),1500);
+      }catch(error){alert('Das Backup konnte nicht exportiert werden. Bitte versuche es erneut.');}
     });
     $('importButton').addEventListener('click',()=>$('importFile').click());
     $('importFile').addEventListener('change',async e=>{
