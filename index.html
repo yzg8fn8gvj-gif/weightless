@@ -443,7 +443,7 @@
       let todayCredit=0,spentToday=0;
       if(foodToday.length){
         if(eatenToday>budgetToday){spentToday=Math.min(balance,eatenToday-budgetToday);balance=Math.max(0,balance-spentToday);}
-        else if(foodToday.length>=MIN_ENTRIES&&eatenToday>=MIN_TRACKED)todayCredit=Math.min(DAILY_CAP,budgetToday-eatenToday);
+        else if(foodToday.length>=MIN_ENTRIES&&eatenToday>=MIN_TRACKED)todayCredit=Math.min(DAILY_CAP,budgetToday-eatenToday,BALANCE_CAP-balance);
       }
       return {balance,todayCredit,spentToday};
     }
@@ -470,7 +470,7 @@
       $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining)+' kcal';
       $('baseTarget').textContent=fmt(d.stats.target-100);
       $('moveBonus').textContent=fmt(d.movementBonus);
-      $('eatenKcal').textContent=fmt(d.eaten);$('cheatBalance').textContent=fmt(d.cheat.balance)+' kcal';$('cheatToday').textContent=fmt(d.cheat.todayCredit)+' kcal';$('cheatNote').textContent=d.cheat.spentToday>0?fmt(d.cheat.spentToday)+' Cheatkalorien heute genutzt.':'Heute gesparte Cheatkalorien sind ab morgen verfügbar.';
+      $('eatenKcal').textContent=fmt(d.eaten);$('cheatBalance').textContent=fmt(d.cheat.balance)+' kcal';$('cheatToday').textContent=fmt(d.cheat.todayCredit)+' kcal';$('cheatNote').textContent='Max. 1.500 kcal Guthaben · höchstens 300 kcal pro Tag. Gutschrift ab 2 Essen und mindestens 500 kcal getrackt; ab morgen verfügbar. Tage ohne Einträge bringen nichts.'+(d.cheat.spentToday>0?' Heute '+fmt(d.cheat.spentToday)+' Cheatkalorien genutzt.':'');
       const totalBudget=Math.max(1,d.budget);
       const pct=Math.min(100,Math.max(0,d.eaten/totalBudget*100));
       $('foodProgress').style.width=pct+'%';
