@@ -485,7 +485,7 @@
       $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining)+' kcal';
       $('baseTarget').textContent=fmt(d.stats.target-100);
       $('moveBonus').textContent=fmt(d.movementBonus);
-      $('eatenKcal').textContent=fmt(d.eaten);$('cheatBalance').textContent=fmt(d.cheat.balance)+' kcal';$('cheatToday').textContent=fmt(d.cheat.todayCredit)+' kcal';$('cheatNote').textContent='Max. 1.500 kcal Guthaben · höchstens 300 kcal pro Tag. Gutschrift ab 2 Essen und mindestens 500 kcal getrackt; ab morgen verfügbar. Tage ohne Einträge bringen nichts.'+(d.cheat.spentToday>0?' Heute '+fmt(d.cheat.spentToday)+' Cheatkalorien genutzt.':'');
+      $('eatenKcal').textContent=fmt(d.eaten);$('cheatBalance').textContent=fmt(d.cheat.balance)+' kcal';$('cheatToday').textContent=fmt(d.cheat.todayCredit)+' kcal';$('cheatNote').textContent='Max. 1.500 kcal Guthaben · höchstens 300 kcal pro Tag. Nur nach mindestens 2 Essen, 500 kcal und Markierung „Tag vollständig getrackt“ gibt es ab morgen eine Gutschrift. Tage ohne Einträge bringen nichts.'+(d.cheat.spentToday>0?' Heute '+fmt(d.cheat.spentToday)+' Cheatkalorien genutzt.':'');
       const totalBudget=Math.max(1,d.budget+d.cheat.balanceBeforeToday);
       const pct=Math.min(100,Math.max(0,d.eaten/totalBudget*100));
       $('foodProgress').style.width=pct+'%';
