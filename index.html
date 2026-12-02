@@ -439,8 +439,9 @@
     }
     function cheatLedger(today,stats,foodToday,budgetToday,eatenToday){
       const DAILY_CAP=300,BALANCE_CAP=1500,MIN_ENTRIES=2,MIN_TRACKED=500;
-      const start=dateOffset(today,-1),complete=new Set(completedDays()),adjustments={};
+      const start=dateOffset(today,-1);
       if(!state.settings.cheatStartDate||state.settings.cheatStartDate>start){state.settings.cheatStartDate=start;save();}
+      const complete=new Set(completedDays()),adjustments={};
       state.food.forEach(item=>{const amount=Number(item.cheatAdjustment||0);if(amount>0)adjustments[item.date]=(adjustments[item.date]||0)+amount;});
       const byDay={};
       state.food.forEach(item=>{if(item.date>=start&&item.date<today){(byDay[item.date]||(byDay[item.date]=[])).push(item);}});
