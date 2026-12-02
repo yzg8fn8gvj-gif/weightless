@@ -421,7 +421,7 @@
     function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
     function dateOffset(key,days){const p=key.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);d.setDate(d.getDate()+days);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
     function selectedEntryDate(){const today=todayKey(),min=dateOffset(today,-30),saved=state&&state.settings&&state.settings.entryDate;return saved&&saved>=min&&saved<=today?saved:today;}
-    function completedDays(){if(!Array.isArray(state.settings.cheatCompleteDates))state.settings.cheatCompleteDates=[];return state.settings.cheatCompleteDates;}
+    function completedDays(){if(!Array.isArray(state.settings.cheatCompleteDates))state.settings.cheatCompleteDates=[];if(!state.settings.cheatCompletionMigrationV1){const today=todayKey(),start=state.settings.cheatStartDate||dateOffset(today,-1),groups={};state.food.forEach(item=>{if(item.date>=start&&item.date<today)(groups[item.date]||(groups[item.date]=[])).push(item);});Object.keys(groups).forEach(date=>{const foods=groups[date],total=foods.reduce((sum,item)=>sum+Number(item.kcal||0),0);if(foods.length>=2&&total>=500&&!state.settings.cheatCompleteDates.includes(date))state.settings.cheatCompleteDates.push(date);});state.settings.cheatCompleteDates.sort();state.settings.cheatCompletionMigrationV1=true;save();}return state.settings.cheatCompleteDates;}
     function setEntryDate(value){const today=todayKey(),min=dateOffset(today,-30);if(!value||value<min||value>today){$('entryDate').value=selectedEntryDate();return;}state.settings.entryDate=value;save();renderEntryDateStatus();}
     function formatDate(key){const p=key.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});}
     function formatTime(timestamp){return timestamp?new Date(timestamp).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';}
@@ -439,8 +439,9 @@
     }
     function cheatLedger(today,stats,foodToday,budgetToday,eatenToday){
       const DAILY_CAP=300,BALANCE_CAP=1500,MIN_ENTRIES=2,MIN_TRACKED=500;
-      const start=dateOffset(today,-30),complete=new Set(completedDays()),adjustments=state.settings.cheatAdjustments&&typeof state.settings.cheatAdjustments==='object'?state.settings.cheatAdjustments:{};
+      const start=dateOffset(today,-1),complete=new Set(completedDays()),adjustments={};
       if(!state.settings.cheatStartDate||state.settings.cheatStartDate>start){state.settings.cheatStartDate=start;save();}
+      state.food.forEach(item=>{const amount=Number(item.cheatAdjustment||0);if(amount>0)adjustments[item.date]=(adjustments[item.date]||0)+amount;});
       const byDay={};
       state.food.forEach(item=>{if(item.date>=start&&item.date<today){(byDay[item.date]||(byDay[item.date]=[])).push(item);}});
       const dates=Object.keys(byDay).sort();let balance=0;
@@ -548,8 +549,8 @@
     function addFood(e){
       e.preventDefault();const name=$('foodName').value.trim(),kcal=Number($('foodCalories').value),date=selectedEntryDate();
       if(!name||!Number.isFinite(kcal)||kcal<=0)return;
-      const rounded=Math.round(kcal);if(date<todayKey()&&completedDays().includes(date)){if(!state.settings.cheatAdjustments||typeof state.settings.cheatAdjustments!=='object')state.settings.cheatAdjustments={};state.settings.cheatAdjustments[date]=Number(state.settings.cheatAdjustments[date]||0)+rounded;alert('Nachtrag für einen abgeschlossenen Tag: '+fmt(rounded)+' Cheatkalorien werden von der Gutschrift dieses Tages abgezogen.');}
-      state.food.push({id:crypto.randomUUID(),date,name:name,kcal:rounded,created:Date.now()});save();$('foodForm').reset();renderAll();
+      const rounded=Math.round(kcal),lateAdjustment=date<todayKey()&&completedDays().includes(date)?rounded:0;if(lateAdjustment>0)alert('Nachtrag für einen abgeschlossenen Tag: '+fmt(lateAdjustment)+' Cheatkalorien werden von der Gutschrift dieses Tages abgezogen.');
+      state.food.push({id:crypto.randomUUID(),date,name:name,kcal:rounded,created:Date.now(),cheatAdjustment:lateAdjustment});save();$('foodForm').reset();renderAll();
     }
     function addActivity(e){
       e.preventDefault();const name=$('activityName').value.trim(),kcal=Number($('activityCalories').value),date=selectedEntryDate();
@@ -645,7 +646,7 @@
     $('pinSubmit').disabled=true;
     $('pinError').textContent='Gespeicherte Daten werden geprüft …';
     if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    window.WeightlessApp={getState:()=>state,getEntryDate:()=>selectedEntryDate(),save:()=>save(),addFood:(name,kcal,source='quick-tool')=>{const date=selectedEntryDate(),rounded=Math.round(Number(kcal));if(date<todayKey()&&completedDays().includes(date)){if(!state.settings.cheatAdjustments||typeof state.settings.cheatAdjustments!=='object')state.settings.cheatAdjustments={};state.settings.cheatAdjustments[date]=Number(state.settings.cheatAdjustments[date]||0)+rounded;alert('Nachtrag für '+formatDate(date)+': '+fmt(rounded)+' Cheatkalorien werden anteilig abgezogen.');}state.food.push({id:crypto.randomUUID(),date,name,kcal:rounded,created:Date.now(),source});save();renderAll();},refresh:()=>renderAll()};
+    window.WeightlessApp={getState:()=>state,getEntryDate:()=>selectedEntryDate(),save:()=>save(),addFood:(name,kcal,source='quick-tool')=>{const date=selectedEntryDate(),rounded=Math.round(Number(kcal)),lateAdjustment=date<todayKey()&&completedDays().includes(date)?rounded:0;if(lateAdjustment>0)alert('Nachtrag für '+formatDate(date)+': '+fmt(lateAdjustment)+' Cheatkalorien werden anteilig abgezogen.');state.food.push({id:crypto.randomUUID(),date,name,kcal:rounded,created:Date.now(),source,cheatAdjustment:lateAdjustment});save();renderAll();},refresh:()=>renderAll()};
     initialiseStorage().catch(()=>{storageReady=true;setupLockScreen();setStorageStatus('Die Zusatzsicherung konnte nicht geöffnet werden. Deine Browser-Speicherung ist weiterhin aktiv.',true);});
 
   </script>
