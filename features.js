@@ -239,40 +239,65 @@ calc();renderFavs();
     searchTimer=setTimeout(()=>searchFoods(query),250);
   });
 
-  unitSelect.addEventListener('change',updatePortion);amountInput.addEventListener('input',updatePortion);
-  kcalInput.addEventListener('input',()=>{if(!selectedFood)kcalInput.value=kcalInput.value.replace(/[^0-9]/g,'');});
-  form.addEventListener('submit',event=>{if(selectedFood&&!/^\d+$/.test(kcalInput.value)){event.preventDefault();event.stopImmediatePropagation();}},true);
-
-  form.addEventListener('submit',()=>{
-    window.setTimeout(()=>{
-      if(!nameInput.value.trim()){
-        clearSelection(true);
-        amountInput.value='1';
-        unitOptions=[];
-        unitSelect.replaceChildren();
-        results.replaceChildren();
-      }
-    },0);
+  unitSelect.addEventListener('change',updatePortion);
+  amountInput.addEventListener('input',updatePortion);
+  kcalInput.addEventListener('input',()=>{
+    if(!selectedFood)kcalInput.value=kcalInput.value.replace(/[^0-9]/g,'');
   });
-  const addButton=form.querySelector('button[type="submit"]');
-  if(addButton&&!addButton.dataset.wlblsDirectAction){
-    addButton.dataset.wlblsDirectAction='1';
-    addButton.addEventListener('click',event=>{
-      event.preventDefault();event.stopImmediatePropagation();
-      const foodName=nameInput.value.trim(),calories=Number(kcalInput.value);
-      if(!foodName){nameInput.focus();return;}
-      if(!Number.isFinite(calories)||calories<=0||!/^\\d+$/.test(kcalInput.value)){
-        details.classList.remove('hidden');details.textContent='Bitte erst ein gültiges Lebensmittel und die berechneten Kalorien auswählen.';
-        return;
-      }
-      if(!window.WeightlessApp||typeof window.WeightlessApp.addFood!=='function'){
-        details.classList.remove('hidden');details.textContent='Speichern nicht verfügbar. Bitte Seite neu laden.';
-        return;
-      }
-      window.WeightlessApp.addFood(foodName,calories,'food-form');
-      nameInput.value='';kcalInput.value='';clearSelection(false);amountInput.value='1';unitSelect.value='g';unitOptions=[];results.replaceChildren();details.classList.add('hidden');
-      const notice=document.createElement('div');notice.className='small muted';notice.textContent='Essen gespeichert: '+foodName+' · '+Math.round(calories)+' kcal';form.insertAdjacentElement('afterend',notice);window.setTimeout(()=>notice.remove(),3500);
-    });
+
+  const saveStatus=document.createElement('p');
+  saveStatus.className='small muted';
+  saveStatus.setAttribute('role','status');
+  saveStatus.setAttribute('aria-live','polite');
+  form.insertAdjacentElement('afterend',saveStatus);
+
+  function showSaveStatus(message,isError=false){
+    saveStatus.textContent=message;
+    saveStatus.style.color=isError?'#a23f3f':'';
   }
 
+  // One submit handler covers both tapping "+ Essen" and submitting with the keyboard.
+  // Capture phase prevents the older form handler from writing the same entry a second time.
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const foodName=nameInput.value.trim();
+    const rawCalories=kcalInput.value.trim();
+    const calories=Number(rawCalories);
+
+    if(!foodName){
+      showSaveStatus('Bitte zuerst ein Lebensmittel eingeben.',true);
+      nameInput.focus();
+      return;
+    }
+    if(!/^\d+$/.test(rawCalories)||!Number.isFinite(calories)||calories<=0||calories>10000){
+      showSaveStatus('Bitte ein Lebensmittel auswählen und eine gültige Kalorienzahl berechnen lassen.',true);
+      kcalInput.focus();
+      return;
+    }
+    if(!window.WeightlessApp||typeof window.WeightlessApp.addFood!=='function'){
+      showSaveStatus('Speichern ist gerade nicht verfügbar. Bitte die App neu laden.',true);
+      return;
+    }
+
+    try{
+      window.WeightlessApp.addFood(foodName,Math.round(calories),selectedFood?'food-form':'manual-food');
+      nameInput.value='';
+      kcalInput.value='';
+      amountInput.value='1';
+      unitSelect.value='g';
+      unitOptions=[];
+      selectedFood=null;
+      portionWrap.classList.add('hidden');
+      details.classList.add('hidden');
+      results.replaceChildren();
+      kcalInput.readOnly=false;
+      kcalInput.placeholder='Kalorien manuell oder Lebensmittel auswählen';
+      if(kcalLabel)kcalLabel.textContent='Kalorien (kcal)';
+      showSaveStatus('Gespeichert: '+foodName+' · '+Math.round(calories)+' kcal');
+    }catch(error){
+      showSaveStatus('Der Eintrag konnte nicht gespeichert werden. Bitte erneut versuchen.',true);
+    }
+  },true);
 })();
