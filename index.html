@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <title>Weightless</title>
+  <title>Weightless</title>\n  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root{color-scheme:light;--ink:#17211f;--muted:#75817d;--line:#e4eae6;--paper:#f5f8f6;--white:#fff;--green:#26745a;--green2:#dff1e8;--mint:#a7dfc3;--orange:#f3a75c;--red:#bd5353;--shadow:0 12px 35px rgba(24,48,38,.07)}
     *{box-sizing:border-box}
@@ -452,7 +452,7 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&unlocked)lockApp();});
     state=loadState();
     if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-    setupLockScreen();
+    setupLockScreen();\n    window.WeightlessApp={getState:()=>state,save:()=>save(),addFood:(name,kcal,source='quick-tool')=>{state.food.push({id:crypto.randomUUID(),date:todayKey(),name,kcal:Math.round(Number(kcal)),created:Date.now(),source});save();renderAll();},refresh:()=>renderAll()};\n
   </script>
-</body>
+  <script src="./features.js"></script>\n</body>
 </html>
