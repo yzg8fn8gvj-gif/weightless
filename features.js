@@ -211,7 +211,7 @@ calc();renderFavs();
     window.setTimeout(()=>{
       if(!nameInput.value.trim()){
         clearSelection(true);
-        gramsInput.value='100';
+        gramsInput.value='';
         results.replaceChildren();
       }
     },0);
