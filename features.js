@@ -149,6 +149,8 @@ calc();renderFavs();
     const isPear=/birn/.test(name),isApple=/apfel/.test(name),isBanana=/banane/.test(name),isOrange=/orange|mandarine|zitrone/.test(name),isAvocado=/avocado/.test(name),isKiwi=/kiwi/.test(name);
     const isFruit=category==='F'||/obst|beere|frucht/.test(name);
     const isEgg=/ei( |,|$)|eier/.test(name);
+    const vegetableWeights=[[/tomat/,120],[/gurke/,300],[/paprika/,150],[/zwiebel/,80],[/karotte|möhre/,70],[/kartoffel/,150],[/zucchini/,250],[/champignon/,20],[/knoblauch/,5]];
+    const vegetableMatch=vegetableWeights.find(([pattern])=>pattern.test(name));
     const isBread=/brot|brötchen|semmel|toast|baguette|knäckebrot|fladenbrot/.test(name);
     const isSliceFood=/käse|aufschnitt|wurst|schinken|salami/.test(name);
     const isNut=/nuss|mandel|haselnuss|walnuss|cashew|erdnuss|pistaz/.test(name);
@@ -164,6 +166,8 @@ calc();renderFavs();
     else if(isAvocado){add('½ Avocado (ca. 70 g)',70);add('1 Avocado (ca. 140 g)',140);}
     else if(isKiwi){add('1 Kiwi (ca. 75 g)',75);add('2 Kiwi (ca. 150 g)',150);}
     else if(isFruit){add('1 Stück, klein (ca. 100 g)',100);add('1 Stück, mittel (ca. 150 g)',150);add('1 Stück, groß (ca. 200 g)',200);add('1 Handvoll (ca. 80 g)',80);}
+    if(vegetableMatch){const g=vegetableMatch[1];add('1 Stück (ca. '+g+' g)',g);add('2 Stück (ca. '+(g*2)+' g)',g*2);}
+    if(category==='G'||vegetableMatch){add('1 Portion Gemüse (ca. 150 g)',150);add('1 Handvoll (ca. 30 g)',30);}
     if(isEgg){add('1 Ei (ca. 60 g essbarer Anteil)',60);add('2 Eier (ca. 120 g)',120);}
     if(isBread){add('1 Scheibe (ca. 40 g)',40);add('2 Scheiben (ca. 80 g)',80);if(/brötchen|semmel/.test(name))add('1 Brötchen (ca. 60 g)',60);}
     if(isSliceFood){add('1 Scheibe (ca. 25 g)',25);add('2 Scheiben (ca. 50 g)',50);}
@@ -259,7 +263,6 @@ calc();renderFavs();
   amountInput.addEventListener('input',updatePortion);
 
   form.addEventListener('submit',()=>{
-    if(!nameInput.value.trim()||!kcalInput.value)return;
     window.setTimeout(()=>{
       if(!nameInput.value.trim()){
         clearSelection(true);
