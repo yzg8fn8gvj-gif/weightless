@@ -254,4 +254,25 @@ calc();renderFavs();
       }
     },0);
   });
+  const addButton=form.querySelector('button[type="submit"]');
+  if(addButton&&!addButton.dataset.wlblsDirectAction){
+    addButton.dataset.wlblsDirectAction='1';
+    addButton.addEventListener('click',event=>{
+      event.preventDefault();event.stopImmediatePropagation();
+      const foodName=nameInput.value.trim(),calories=Number(kcalInput.value);
+      if(!foodName){nameInput.focus();return;}
+      if(!Number.isFinite(calories)||calories<=0||!/^\\d+$/.test(kcalInput.value)){
+        details.classList.remove('hidden');details.textContent='Bitte erst ein gültiges Lebensmittel und die berechneten Kalorien auswählen.';
+        return;
+      }
+      if(!window.WeightlessApp||typeof window.WeightlessApp.addFood!=='function'){
+        details.classList.remove('hidden');details.textContent='Speichern nicht verfügbar. Bitte Seite neu laden.';
+        return;
+      }
+      window.WeightlessApp.addFood(foodName,calories,'food-form');
+      nameInput.value='';kcalInput.value='';clearSelection(false);amountInput.value='1';unitSelect.value='g';unitOptions=[];results.replaceChildren();details.classList.add('hidden');
+      const notice=document.createElement('div');notice.className='small muted';notice.textContent='Essen gespeichert: '+foodName+' · '+Math.round(calories)+' kcal';form.insertAdjacentElement('afterend',notice);window.setTimeout(()=>notice.remove(),3500);
+    });
+  }
+
 })();
