@@ -167,6 +167,15 @@
             <p class="small muted" style="margin:13px 0 0">Für berufliches Probieren ziehen wir täglich automatisch 100 kcal ab. Bewegung wird separat erfasst; von den Aktivitätskalorien schreiben wir vorsichtshalber nur 50 % als Bonus gut.</p>
           </div>
           <div class="card">
+            <div class="section-head" style="margin:0 0 12px"><h3>Cheatkalorien</h3><span class="tag">Guthaben</span></div>
+            <div class="triple">
+              <div class="stat"><span>Guthaben</span><strong id="cheatBalance">0 kcal</strong><small>verfügbar</small></div>
+              <div class="stat"><span>Heute gespart</span><strong id="cheatToday">0 kcal</strong><small>ab morgen</small></div>
+              <div class="stat"><span>Grenze</span><strong>300</strong><small>kcal/Tag</small></div>
+            </div>
+            <p class="small muted" id="cheatNote" style="margin:13px 0 0">Max. 1.500 kcal Guthaben. Gutschrift ab 2 Essen und mindestens 500 kcal getrackt. Tage ohne Einträge bringen keine Cheatkalorien.</p>
+          </div>
+          <div class="card">
             <div class="section-head" style="margin-top:0"><h3>Essen eintragen</h3><span class="tag">Kalorien</span></div>
             <form id="foodForm">
               <div class="field"><label for="foodName">Was habe ich gegessen?</label><input id="foodName" type="text" maxlength="70" placeholder="z. B. Birne, Brot, Joghurt" required></div>
@@ -418,6 +427,26 @@
       const deficit=Number(state.settings.deficit||400);
       return {rmr:Math.round(rmr),maintenance:Math.round(maintenance),target:Math.round(maintenance-deficit),deficit:deficit};
     }
+    function cheatLedger(today,stats,foodToday,budgetToday,eatenToday){
+      const DAILY_CAP=300,BALANCE_CAP=1500,MIN_ENTRIES=2,MIN_TRACKED=500;
+      if(!state.settings.cheatStartDate){state.settings.cheatStartDate=today;save();}
+      const start=state.settings.cheatStartDate||today,byDay={};
+      state.food.forEach(item=>{if(item.date>=start&&item.date<today){(byDay[item.date]||(byDay[item.date]=[])).push(item);}});
+      const dates=Object.keys(byDay).sort();let balance=0;
+      for(const date of dates){
+        const foods=byDay[date],total=foods.reduce((sum,item)=>sum+Number(item.kcal||0),0);
+        const active=state.activity.filter(item=>item.date===date).reduce((sum,item)=>sum+Number(item.kcal||0),0);
+        const dayBudget=stats.target-100+Math.floor(active/20)*10;
+        if(total>dayBudget)balance=Math.max(0,balance-(total-dayBudget));
+        else if(foods.length>=MIN_ENTRIES&&total>=MIN_TRACKED)balance=Math.min(BALANCE_CAP,balance+Math.min(DAILY_CAP,dayBudget-total));
+      }
+      let todayCredit=0,spentToday=0;
+      if(foodToday.length){
+        if(eatenToday>budgetToday){spentToday=Math.min(balance,eatenToday-budgetToday);balance=Math.max(0,balance-spentToday);}
+        else if(foodToday.length>=MIN_ENTRIES&&eatenToday>=MIN_TRACKED)todayCredit=Math.min(DAILY_CAP,budgetToday-eatenToday);
+      }
+      return {balance,todayCredit,spentToday};
+    }
     function dailyData(){
       const day=todayKey(),food=state.food.filter(x=>x.date===day),activity=state.activity.filter(x=>x.date===day);
       const eaten=food.reduce((s,x)=>s+Number(x.kcal),0);
@@ -425,8 +454,8 @@
       const movementBonus=Math.floor(active/20)*10;
       const stats=profileStats(state.profile);
       const tastingAllowance=100,budget=stats.target-tastingAllowance+movementBonus;
-      
-      return {day,food,activity,eaten,active,movementBonus,stats,budget,remaining:budget-eaten};
+      const cheat=cheatLedger(day,stats,food,budget,eaten);
+      return {day,food,activity,eaten,active,movementBonus,stats,budget,cheat,remaining:budget+cheat.balance-eaten};
     }
     function entryHTML(item,type){
       const isFood=type==='food';
@@ -441,7 +470,7 @@
       $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining)+' kcal';
       $('baseTarget').textContent=fmt(d.stats.target-100);
       $('moveBonus').textContent=fmt(d.movementBonus);
-      $('eatenKcal').textContent=fmt(d.eaten);
+      $('eatenKcal').textContent=fmt(d.eaten);$('cheatBalance').textContent=fmt(d.cheat.balance)+' kcal';$('cheatToday').textContent=fmt(d.cheat.todayCredit)+' kcal';$('cheatNote').textContent=d.cheat.spentToday>0?fmt(d.cheat.spentToday)+' Cheatkalorien heute genutzt.':'Heute gesparte Cheatkalorien sind ab morgen verfügbar.';
       const totalBudget=Math.max(1,d.budget);
       const pct=Math.min(100,Math.max(0,d.eaten/totalBudget*100));
       $('foodProgress').style.width=pct+'%';
