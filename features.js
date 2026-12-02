@@ -241,7 +241,7 @@ calc();renderFavs();
 
   unitSelect.addEventListener('change',updatePortion);amountInput.addEventListener('input',updatePortion);
   kcalInput.addEventListener('input',()=>{if(!selectedFood)kcalInput.value=kcalInput.value.replace(/[^0-9]/g,'');});
-  form.addEventListener('submit',event=>{if(selectedFood&&!/^\\d+$/.test(kcalInput.value)){event.preventDefault();event.stopImmediatePropagation();}},true);
+  form.addEventListener('submit',event=>{if(selectedFood&&!/^\d+$/.test(kcalInput.value)){event.preventDefault();event.stopImmediatePropagation();}},true);
 
   form.addEventListener('submit',()=>{
     window.setTimeout(()=>{
