@@ -160,11 +160,11 @@
           <div class="card">
             <div class="section-head" style="margin:0 0 12px"><h3>Dein Tagesbudget</h3><span class="tag">Kalorienbudget</span></div>
             <div class="triple">
-              <div class="stat"><span>Basisziel</span><strong id="baseTarget">–</strong><small>kcal</small></div>
+              <div class="stat"><span>Basisziel nach Probieren</span><strong id="baseTarget">–</strong><small>kcal</small></div>
               <div class="stat"><span>Bewegung</span><strong id="moveBonus">0</strong><small>Bonus-kcal</small></div>
               <div class="stat"><span>Gegessen</span><strong id="eatenKcal">0</strong><small>kcal</small></div>
             </div>
-            <p class="small muted" style="margin:13px 0 0">Bewegung wird separat erfasst. Von den Aktivitätskalorien schreiben wir vorsichtshalber nur 50 % als Bonus gut.</p>
+            <p class="small muted" style="margin:13px 0 0">Für berufliches Probieren ziehen wir täglich automatisch 100 kcal ab. Bewegung wird separat erfasst; von den Aktivitätskalorien schreiben wir vorsichtshalber nur 50 % als Bonus gut.</p>
           </div>
           <div class="card">
             <div class="section-head" style="margin-top:0"><h3>Essen eintragen</h3><span class="tag">Kalorien</span></div>
@@ -424,7 +424,7 @@
       const active=activity.reduce((s,x)=>s+Number(x.kcal),0);
       const movementBonus=Math.floor(active/20)*10;
       const stats=profileStats(state.profile);
-      const budget=stats.target+movementBonus;
+      const tastingAllowance=100,budget=stats.target-tastingAllowance+movementBonus;
       
       return {day,food,activity,eaten,active,movementBonus,stats,budget,remaining:budget-eaten};
     }
@@ -439,7 +439,7 @@
       const d=dailyData();
       $('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
       $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining)+' kcal';
-      $('baseTarget').textContent=fmt(d.stats.target);
+      $('baseTarget').textContent=fmt(d.stats.target-100);
       $('moveBonus').textContent=fmt(d.movementBonus);
       $('eatenKcal').textContent=fmt(d.eaten);
       const totalBudget=Math.max(1,d.budget);
