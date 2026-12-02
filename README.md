@@ -37,3 +37,12 @@ Das Kalorienziel ist eine grobe Orientierung und keine medizinische Empfehlung. 
 - **Meal photo estimate:** optional interface for a secure AI proxy. Configure its URL in the Scanner tab. It receives a multipart request with field `image` and should return JSON such as `{"name":"Meal","kcal":650,"confidence":"medium"}`. Do not put an AI provider API key in this public client app. The estimate can be edited before logging.
 
 The AI proxy is not included or hosted by GitHub Pages; photo estimation remains unavailable until a trusted endpoint is configured.
+
+## Lebensmittel-Suche (BLS 4.0)
+
+- Die Eingabe „Was hast du gegessen?“ bietet eine Suche in mehr als 7.000 Lebensmitteleinträgen des Bundeslebensmittelschlüssels (BLS 4.0).
+- Nach Auswahl eines Treffers werden kcal je 100 g angezeigt. Die App rechnet die gewählte Grammmenge in Portions-kcal um. Ohne Treffer bleibt die manuelle Eingabe möglich.
+- Datenquelle und Attribution: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), Version 4.0, DOI: https://doi.org/10.25826/Data20251217-134202-0, Lizenz CC BY 4.0: https://creativecommons.org/licenses/by/4.0/deed.de. Die Daten werden für die Suche technisch als JSON genutzt und für die gewählte Portionsgröße umgerechnet.
+- Such-API / technische JSON-Aufbereitung: FoodIndex, https://food-index.de/developers (unabhängiges Angebot, keine amtliche Stelle).
+- Nur der eingegebene Suchbegriff wird an die FoodIndex-API gesendet. Profil, Gewicht, PIN und Ernährungstagebuch bleiben lokal auf dem Gerät. Eine Internetverbindung ist für die Suche erforderlich.
+- BLS-Werte sind durchschnittliche Angaben je 100 g essbaren Anteil. Bei Markenprodukten und verpackter Ware hat die Nährwerttabelle auf der konkreten Verpackung Vorrang; hierfür ist der Foto-Scanner vorgesehen.
