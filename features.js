@@ -25,3 +25,194 @@ $('wlEstimate').onclick=async()=>{const file=$('wlDishPhoto').files[0],url=$('wl
 $('wlAddDish').onclick=()=>{const n=$('wlDishName').value.trim()||'Foto-Mahlzeit',v=Number($('wlDishKcal').value);if(v<=0)return alert('Bitte kcal eingeben oder korrigieren.');add(n,v,'photo-estimate');};
 calc();renderFavs();
 });})();
+
+
+(function initBlsFoodSearch(){
+  const form=document.getElementById('foodForm');
+  const nameInput=document.getElementById('foodName');
+  const kcalInput=document.getElementById('foodCalories');
+  if(!form||!nameInput||!kcalInput||document.getElementById('wlBlsResults'))return;
+
+  const nameField=nameInput.closest('.field');
+  const kcalLabel=form.querySelector('label[for="foodCalories"]');
+  const originalKcalLabel=kcalLabel?kcalLabel.textContent:'Kalorien (kcal)';
+  let selectedFood=null;
+  let searchTimer=null;
+  let requestNumber=0;
+
+  const style=document.createElement('style');
+  style.textContent=[
+    '.wlbls-results{display:grid;gap:6px;margin:8px 0 12px}',
+    '.wlbls-result{width:100%;text-align:left;background:#f8fbf9;border:1px solid #dce5df;border-radius:12px;padding:10px 12px;color:#17211f}',
+    '.wlbls-result strong{display:block;font-size:13px}',
+    '.wlbls-result small{display:block;color:#64736b;font-size:11px;margin-top:2px}',
+    '.wlbls-meta{font-size:12px;line-height:1.45;margin:8px 0 12px}',
+    '.wlbls-portion{display:flex;align-items:end;gap:10px}',
+    '.wlbls-portion .field{flex:1;margin-bottom:12px}',
+    '.wlbls-portion input{max-width:180px}',
+    '.wlbls-source{font-size:10px;color:#77857e;line-height:1.45;margin:9px 0 0}'
+  ].join('');
+  document.head.appendChild(style);
+
+  const results=document.createElement('div');
+  results.id='wlBlsResults';
+  results.className='wlbls-results';
+  results.setAttribute('role','listbox');
+  results.setAttribute('aria-label','Lebensmittel aus dem Bundeslebensmittelschlüssel');
+  nameField.insertAdjacentElement('afterend',results);
+
+  const portionWrap=document.createElement('div');
+  portionWrap.className='wlbls-portion hidden';
+  portionWrap.innerHTML='<div class="field"><label for="wlBlsGrams">Portionsmenge (g)</label><input id="wlBlsGrams" type="number" min="1" max="3000" step="1" value="100" inputmode="decimal"></div>';
+  results.insertAdjacentElement('afterend',portionWrap);
+  const gramsInput=portionWrap.querySelector('#wlBlsGrams');
+
+  const details=document.createElement('div');
+  details.className='note hidden wlbls-meta';
+  details.setAttribute('aria-live','polite');
+  portionWrap.insertAdjacentElement('afterend',details);
+
+  const attribution=document.createElement('p');
+  attribution.className='wlbls-source';
+  attribution.innerHTML='Nährwertdaten: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS) 4.0, DOI <a href="https://doi.org/10.25826/Data20251217-134202-0" target="_blank" rel="noopener">10.25826/Data20251217-134202-0</a> · Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>. Suche/JSON-Aufbereitung: <a href="https://food-index.de/developers" target="_blank" rel="noopener">FoodIndex</a>. Die App rechnet die Werte auf deine Portionsmenge um.';
+  form.appendChild(attribution);
+
+  nameInput.setAttribute('autocomplete','off');
+  nameInput.setAttribute('aria-controls','wlBlsResults');
+  nameInput.setAttribute('aria-autocomplete','list');
+
+  function number(value){
+    const n=Number(value);
+    return Number.isFinite(n)?n:NaN;
+  }
+
+  function extractRows(payload){
+    if(Array.isArray(payload))return payload;
+    if(!payload||typeof payload!=='object')return [];
+    const candidates=[payload.results,payload.items,payload.foods,payload.data,payload.hits,payload.entries];
+    for(const value of candidates){
+      if(Array.isArray(value))return value;
+      if(value&&typeof value==='object'){
+        for(const nested of [value.results,value.items,value.foods,value.entries]){
+          if(Array.isArray(nested))return nested;
+        }
+      }
+    }
+    return [];
+  }
+
+  function normalise(row){
+    if(!row||typeof row!=='object')return null;
+    const name=String(row.name||row.foodName||row.title||row.label||'').trim();
+    const kcal=number(row.kcal??row.macros?.kcal??row.energyKcal??row.calories);
+    if(!name||!Number.isFinite(kcal)||kcal<0||kcal>1000)return null;
+    return {id:String(row.id||row.code||name),name,kcal};
+  }
+
+  function setResultMessage(message){
+    results.replaceChildren();
+    const p=document.createElement('div');
+    p.className='small muted';
+    p.textContent=message;
+    results.appendChild(p);
+  }
+
+  function updatePortion(){
+    if(!selectedFood)return;
+    const grams=number(gramsInput.value);
+    if(!Number.isFinite(grams)||grams<=0||grams>3000){
+      kcalInput.value='';
+      details.textContent='Bitte eine Portionsmenge zwischen 1 und 3.000 g eingeben.';
+      return;
+    }
+    const portionKcal=Math.round(selectedFood.kcal*grams/100);
+    kcalInput.value=String(portionKcal);
+    details.textContent=selectedFood.name+' · '+selectedFood.kcal+' kcal pro 100 g · Deine Portion: '+grams+' g = '+portionKcal+' kcal. Die Werte beziehen sich auf 100 g essbaren Anteil.';
+  }
+
+  function clearSelection(clearCalories){
+    selectedFood=null;
+    portionWrap.classList.add('hidden');
+    details.classList.add('hidden');
+    kcalInput.readOnly=false;
+    if(kcalLabel)kcalLabel.textContent=originalKcalLabel;
+    if(clearCalories)kcalInput.value='';
+  }
+
+  function chooseFood(food){
+    selectedFood=food;
+    nameInput.value=food.name;
+    portionWrap.classList.remove('hidden');
+    details.classList.remove('hidden');
+    kcalInput.readOnly=true;
+    if(kcalLabel)kcalLabel.textContent='Kalorien für diese Portion (kcal)';
+    gramsInput.value='100';
+    updatePortion();
+    results.replaceChildren();
+  }
+
+  function renderResults(rows,query){
+    results.replaceChildren();
+    const foods=rows.map(normalise).filter(Boolean).slice(0,8);
+    if(!foods.length){
+      setResultMessage('Keine passenden Treffer im BLS gefunden. Du kannst die Kalorien weiterhin manuell eintragen.');
+      return;
+    }
+    const heading=document.createElement('div');
+    heading.className='small muted';
+    heading.textContent='Passendes Lebensmittel auswählen (Nährwerte je 100 g):';
+    results.appendChild(heading);
+    foods.forEach(food=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='wlbls-result';
+      button.setAttribute('role','option');
+      const strong=document.createElement('strong');
+      strong.textContent=food.name;
+      const small=document.createElement('small');
+      small.textContent=food.kcal+' kcal / 100 g';
+      button.append(strong,small);
+      button.addEventListener('click',()=>chooseFood(food));
+      results.appendChild(button);
+    });
+  }
+
+  async function searchFoods(query){
+    const current=++requestNumber;
+    try{
+      const url='https://food-index.de/api/v1/search?q='+encodeURIComponent(query)+'&limit=8';
+      const response=await fetch(url,{headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const payload=await response.json();
+      if(current!==requestNumber)return;
+      renderResults(extractRows(payload),query);
+    }catch(error){
+      if(current!==requestNumber)return;
+      setResultMessage('Die Lebensmittelsuche ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung oder trage die Kalorien manuell ein.');
+    }
+  }
+
+  nameInput.addEventListener('input',()=>{
+    if(selectedFood&&nameInput.value.trim()!==selectedFood.name)clearSelection(true);
+    clearTimeout(searchTimer);
+    const query=nameInput.value.trim();
+    requestNumber++;
+    results.replaceChildren();
+    if(query.length<2)return;
+    setResultMessage('Suche in über 7.000 Lebensmitteleinträgen …');
+    searchTimer=setTimeout(()=>searchFoods(query),250);
+  });
+
+  gramsInput.addEventListener('input',updatePortion);
+
+  form.addEventListener('submit',()=>{
+    if(!nameInput.value.trim()||!kcalInput.value)return;
+    window.setTimeout(()=>{
+      if(!nameInput.value.trim()){
+        clearSelection(true);
+        gramsInput.value='100';
+        results.replaceChildren();
+      }
+    },0);
+  });
+})();
