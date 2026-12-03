@@ -196,7 +196,7 @@
             </form>
           </div>
           <div class="card wide">
-            <div class="section-head" style="margin-top:0"><h3>Heute im Überblick</h3><span class="muted small" id="todayCounts"></span></div>
+            <div class="section-head" style="margin-top:0"><h3>Ausgewählter Tag im Überblick</h3><span class="muted small" id="todayCounts"></span></div>
             <div class="dashboard-log-grid">
               <div><div class="eyebrow">Essen</div><div class="log-list" id="todayFoodList"></div></div>
               <div><div class="eyebrow">Bewegung</div><div class="log-list" id="todayActivityList"></div></div>
@@ -463,15 +463,23 @@
     }
     function renderEntryDateStatus(){const date=selectedEntryDate(),isComplete=completedDays().includes(date),foods=state.food.filter(x=>x.date===date),total=foods.reduce((sum,x)=>sum+Number(x.kcal||0),0),btn=$('completeDayButton');if($('entryDate')){$('entryDate').max=todayKey();$('entryDate').min=dateOffset(todayKey(),-30);$('entryDate').value=date;}if(btn){btn.textContent=isComplete?'Tag als unvollständig markieren':'Tag vollständig getrackt ✓';btn.classList.toggle('secondary',isComplete);}const label=$('entryDateStatus');if(label)label.textContent=formatDate(date)+' · '+foods.length+' Essen · '+fmt(total)+' kcal'+(isComplete?' · als vollständig markiert':' · noch nicht abgeschlossen');}
     function toggleCompleteDay(){const date=selectedEntryDate(),days=completedDays(),idx=days.indexOf(date);if(idx>=0){state.settings.cheatCompleteDates=days.filter(x=>x!==date);save();renderAll();return;}const foods=state.food.filter(x=>x.date===date),total=foods.reduce((sum,x)=>sum+Number(x.kcal||0),0);if(foods.length<2||total<500){alert('Für Cheatkalorien müssen mindestens 2 Essen und insgesamt 500 kcal für diesen Tag eingetragen sein. Ergänze vergessene Einträge zuerst.');return;}state.settings.cheatCompleteDates=[...days,date].sort();save();renderAll();alert('Tag als vollständig getrackt markiert. Die Cheatkalorien werden neu berechnet. Wenn du später Essen ergänzt, wird die Gutschrift entsprechend reduziert.');}
+    function historicalCheatBalanceBefore(day,stats){
+      const complete=new Set(completedDays()),start=state.settings.cheatStartDate||dateOffset(todayKey(),-1),adjustments={},byDay={};
+      state.food.forEach(item=>{const amount=Number(item.cheatAdjustment||0);if(amount>0)adjustments[item.date]=(adjustments[item.date]||0)+amount;if(item.date>=start&&item.date<day)(byDay[item.date]||(byDay[item.date]=[])).push(item);});
+      let balance=0;
+      for(const date of Object.keys(byDay).sort()){
+        if(!complete.has(date))continue;
+        const foods=byDay[date],total=foods.reduce((sum,item)=>sum+Number(item.kcal||0),0),active=state.activity.filter(item=>item.date===date).reduce((sum,item)=>sum+Number(item.kcal||0),0),dayBudget=stats.target-100+Math.floor(active/20)*10;
+        if(total>dayBudget)balance=Math.max(0,balance-(total-dayBudget));
+        else if(foods.length>=2&&total>=500){const gross=Math.min(300,dayBudget-total),net=Math.max(0,gross-Number(adjustments[date]||0));balance=Math.min(1500,balance+net);}
+      }
+      return balance;
+    }
     function dailyData(){
-      const day=todayKey(),food=state.food.filter(x=>x.date===day),activity=state.activity.filter(x=>x.date===day);
-      const eaten=food.reduce((s,x)=>s+Number(x.kcal),0);
-      const active=activity.reduce((s,x)=>s+Number(x.kcal),0);
-      const movementBonus=Math.floor(active/20)*10;
-      const stats=profileStats(state.profile);
-      const tastingAllowance=100,budget=stats.target-tastingAllowance+movementBonus;
-      const cheat=cheatLedger(day,stats,food,budget,eaten);
-      return {day,food,activity,eaten,active,movementBonus,stats,budget,cheat,remaining:budget+cheat.balanceBeforeToday-eaten};
+      const today=todayKey(),day=selectedEntryDate(),food=state.food.filter(x=>x.date===day),activity=state.activity.filter(x=>x.date===day);
+      const eaten=food.reduce((s,x)=>s+Number(x.kcal),0),active=activity.reduce((s,x)=>s+Number(x.kcal),0),movementBonus=Math.floor(active/20)*10,stats=profileStats(state.profile),tastingAllowance=100,budget=stats.target-tastingAllowance+movementBonus;
+      const currentFood=state.food.filter(x=>x.date===today),currentActivity=state.activity.filter(x=>x.date===today),currentEaten=currentFood.reduce((s,x)=>s+Number(x.kcal),0),currentActive=currentActivity.reduce((s,x)=>s+Number(x.kcal),0),currentBudget=stats.target-tastingAllowance+Math.floor(currentActive/20)*10,cheat=cheatLedger(today,stats,currentFood,currentBudget,currentEaten),cheatBalanceForDay=day===today?cheat.balanceBeforeToday:historicalCheatBalanceBefore(day,stats);
+      return {day,food,activity,eaten,active,movementBonus,stats,budget,cheat,remaining:budget+cheatBalanceForDay-eaten};
     }
     function entryHTML(item,type){
       const isFood=type==='food';
@@ -482,7 +490,7 @@
     }
     function renderDashboard(){
       const d=dailyData();
-      $('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+      const selectedParts=d.day.split('-').map(Number);$('todayLabel').textContent=new Date(selectedParts[0],selectedParts[1]-1,selectedParts[2]).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
       $('remainingPoints').textContent=(d.remaining>=0?'+':'')+fmt(d.remaining)+' kcal';
       $('baseTarget').textContent=fmt(d.stats.target-100);
       $('moveBonus').textContent=fmt(d.movementBonus);
