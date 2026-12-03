@@ -34,9 +34,9 @@ Das Kalorienziel ist eine grobe Orientierung und keine medizinische Empfehlung. 
 - **Nutrition label photo:** the app loads Tesseract.js from a CDN and attempts OCR on the label. The kcal/100 g result is only a best-effort extraction and must be checked against the package. If OCR fails, enter the value manually.
 - **Serving slider:** set grams and calculate kcal and points instantly (10 kcal = 1 point).
 - **Saved meals:** save kcal per serving and add favorites to the daily food log with one tap.
-- **Meal photo AI chat:** send a photo of a plated meal, receive an estimated total portion calorie value and range, clarify ingredients/portion size in a conversation, edit the result and add it to the diary with one tap.
-- The AI chat uses a separate Cloudflare Worker (worker.js) as a secure proxy. The OpenAI API key stays in a Cloudflare secret and is never placed in the public app. Setup is described in CLOUDFLARE_SETUP.md.
-- Photos and chat messages are sent to the configured Worker and OpenAI for analysis. Uploaded photos and the chat transcript are not stored persistently by the Weightless frontend; the OpenAI Responses request uses store: false. Estimates are approximate, especially for oil, sauces and hidden ingredients.
+- **Meal photo handoff:** share a meal photo from Weightless through the iPhone share sheet and choose ChatGPT. The shared prompt asks for one concise calorie estimate for the entire portion. Enter the returned value manually in Weightless.
+- No OpenAI API key, Cloudflare Worker, or separate API billing is required. The photo is passed to the app selected in the iOS share sheet; it is not uploaded to a Weightless server.
+- If ChatGPT is not shown in the share sheet, open the ChatGPT app manually and attach the photo in a chat. Availability of direct photo sharing depends on iOS and the installed apps.
 
 ## Lebensmittel-Suche (BLS 4.0)
 
