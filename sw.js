@@ -1,4 +1,4 @@
-const CACHE = 'weightless-v31';
+const CACHE = 'weightless-v32';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './features.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
