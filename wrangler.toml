@@ -1,7 +1,0 @@
-name = "weightless-food-ai"
-main = "worker.js"
-compatibility_date = "2026-12-03"
-
-[vars]
-APP_ORIGIN = "https://yzg8fn8gvj-gif.github.io"
-OPENAI_MODEL = "gpt-4.1-mini"
