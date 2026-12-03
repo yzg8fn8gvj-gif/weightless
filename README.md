@@ -34,9 +34,9 @@ Das Kalorienziel ist eine grobe Orientierung und keine medizinische Empfehlung. 
 - **Nutrition label photo:** the app loads Tesseract.js from a CDN and attempts OCR on the label. The kcal/100 g result is only a best-effort extraction and must be checked against the package. If OCR fails, enter the value manually.
 - **Serving slider:** set grams and calculate kcal and points instantly (10 kcal = 1 point).
 - **Saved meals:** save kcal per serving and add favorites to the daily food log with one tap.
-- **Meal photo estimate:** optional interface for a secure AI proxy. Configure its URL in the Scanner tab. It receives a multipart request with field `image` and should return JSON such as `{"name":"Meal","kcal":650,"confidence":"medium"}`. Do not put an AI provider API key in this public client app. The estimate can be edited before logging.
-
-The AI proxy is not included or hosted by GitHub Pages; photo estimation remains unavailable until a trusted endpoint is configured.
+- **Meal photo AI chat:** send a photo of a plated meal, receive an estimated total portion calorie value and range, clarify ingredients/portion size in a conversation, edit the result and add it to the diary with one tap.
+- The AI chat uses a separate Cloudflare Worker (worker.js) as a secure proxy. The OpenAI API key stays in a Cloudflare secret and is never placed in the public app. Setup is described in CLOUDFLARE_SETUP.md.
+- Photos and chat messages are sent to the configured Worker and OpenAI for analysis. Uploaded photos and the chat transcript are not stored persistently by the Weightless frontend; the OpenAI Responses request uses store: false. Estimates are approximate, especially for oil, sauces and hidden ingredients.
 
 ## Lebensmittel-Suche (BLS 4.0)
 
