@@ -13,7 +13,7 @@ screen.innerHTML=
 '<div class="hero"><div class="eyebrow">Foto-Kalorien</div><h2>Foto rein. Kalorien raus.</h2><p class="sub">Teile dein Essensfoto direkt mit ChatGPT und übernimm den geschätzten Kalorienwert anschließend selbst.</p></div>'+
 '<div class="card"><div class="section-head" style="margin-top:0"><h3>Foto mit ChatGPT teilen</h3><span class="tag">Ohne API-Kosten</span></div>'+
 '<p class="muted small">Fotografiere dein Essen oder wähle ein Bild aus. Tippe auf „Mit ChatGPT teilen“ und wähle ChatGPT im iPhone-Teilen-Menü. Die vorbereitete Nachricht bittet um genau eine knappe Kalorienschätzung für die ganze Portion.</p>'+
-'<div class="field" style="margin-top:12px"><label for="wlAiPhoto">Essensfoto</label><input id="wlAiPhoto" type="file" accept="image/*" capture="environment"></div>'+
+'<div class="field" style="margin-top:12px"><label for="wlAiPhoto">Foto aus Galerie wählen oder neues Foto aufnehmen</label><input id="wlAiPhoto" type="file" accept="image/*"></div>'+
 '<img id="wlAiPreview" class="wlimg hidden" alt="Ausgewähltes Essen">'+
 '<button id="wlSharePhoto" class="primary full" type="button" disabled>Mit ChatGPT teilen</button>'+
 '<p id="wlAiStatus" class="small muted wl-status" role="status" aria-live="polite">Noch kein Foto ausgewählt.</p>'+
